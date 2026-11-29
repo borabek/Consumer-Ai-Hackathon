@@ -410,6 +410,15 @@ details.privacy p{margin:6px 0 0;color:var(--muted)}
 @media print{body.printing>*:not(#printArea){display:none!important}body.printing #printArea{display:block}body.printing .demo-sheet{page-break-after:always;border:0;font-size:14px;margin:0}body.printing{background:#fff;padding:0}}
 .mr1-out .facts-tbl td{font-size:13px}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.chips.quick{margin-top:8px}
+.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.live-qr{display:flex;gap:20px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:16px;margin:0 0 16px}
+.live-qr img{width:200px;height:200px;border-radius:12px;flex:0 0 auto}
+.live-qr b{display:block;font-size:26px;letter-spacing:-.02em}
+.live-qr span{display:block;font-size:18px;color:var(--accent);font-weight:700;margin-top:4px;word-break:break-all}
+.live-qr small{display:block;color:var(--muted);font-size:15px;margin-top:6px}
+@media (max-width:520px){.live-qr{flex-direction:column;text-align:center}}
+#v-stats .big-kpi b{transition:transform .25s}
 </style>
 </head>
 <body>
@@ -666,7 +675,8 @@ details.privacy p{margin:6px 0 0;color:var(--muted)}
     <h1 class="q">When did you get it?</h1>
     <p class="qsub">The day it reached you. This matters: your landlord has to give you enough time, counted from that day.</p>
     <div class="note hidden" id="writtenHint"></div>
-    <div class="field"><label class="f" for="received">Date you got it</label><input type="date" id="received"></div>
+    <div class="field"><label class="f" for="received">Date you got it</label><input type="date" id="received">
+      <div class="chips quick" id="recvChips" aria-label="Quick dates"></div></div>
     <div class="field">
       <label class="f">How did it reach you?</label>
       <div class="seg">
@@ -842,6 +852,7 @@ details.privacy p{margin:6px 0 0;color:var(--muted)}
 <!-- ============ STATS (demo) ============ -->
 <section id="v-stats" data-view class="hidden">
   <div class="hero"><h1>Counter, live</h1><p>Anonymous counts. Demo checks aren't counted. Savings are what renters told us, not verified.</p></div>
+  <div class="live-qr"><img src="/qr.png" alt="QR code that opens Counter" width="200" height="200"><div><b>Try it on your phone</b><span id="liveHost">consumer-ai-hackathon.vercel.app</span><small>Snap a letter, or tap “Try a sample”.</small></div></div>
   <div class="big-kpi" id="statsGrid"></div>
   <p class="note" id="statsNote"></p>
 </section>
@@ -1351,7 +1362,7 @@ function httpDb(){
             if(c==="events"){ aggCounts=j.counts||{}; next({docs:[],metadata:{fromCache:false,hasPendingWrites:false}}); }
             else next({docs:(Array.isArray(j.items)?j.items:[]).map((x,i)=>({id:String(i),exists:true,data:()=>x})),metadata:{fromCache:false,hasPendingWrites:false}});
           }catch(e){ if(!ok&&err){ err({code:"unavailable"}); stop=true; return; } }
-          if(!manual) setTimeout(()=>run(false),30000);
+          if(!manual) setTimeout(()=>run(false),location.hash==="#stats"?5000:30000);
         };
         refresh[c]=()=>run(true); run(false); return ()=>{stop=true;};
       },
@@ -3126,6 +3137,25 @@ $("#askQ").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.pre
 route();
 showStep("photo",true);
 if("serviceWorker" in navigator&&WEB_MODE){ window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{})); }
+
+/* One-tap dates for "When did you get it?" (the user still chooses; nothing is guessed) */
+function fillRecvChips(){
+  const box=document.getElementById("recvChips"); if(!box) return;
+  const today=parseD(todayISO()); const nd=parseD(($("#noticeDate")||{}).value||"");
+  const opts=[];
+  if(nd!=null&&nd<=today) opts.push(["On the date written on it ("+fmt(nd)+")",iso(nd)]);
+  opts.push(["Today",iso(today)],["Yesterday",iso(addDays(today,-1))]);
+  box.replaceChildren(...opts.map(([label,v])=>h("button",{class:"chip"+(($("#received").value===v)?" on":""),type:"button",text:label,onclick:()=>{
+    const el=$("#received"); el.value=v; el.dispatchEvent(new Event("input",{bubbles:true})); el.dispatchEvent(new Event("change",{bubbles:true}));
+    const st=$("#receivedStatus"); if(st) st.textContent=""; fillRecvChips(); }})));
+}
+document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("[data-next],#sampleNext,#typeBtn,#editAnswers,#wBack")) setTimeout(fillRecvChips,60); });
+document.addEventListener("change",e=>{ if(e.target&&e.target.id==="received") fillRecvChips(); });
+
+/* Demo: after "Got it 20 Nov" etc., show the new verdict at the top */
+document.addEventListener("click",e=>{ const d=e.target.closest&&e.target.closest("[data-demo]"); if(!d) return;
+  setTimeout(()=>{ const r=document.getElementById("results"); if(r) r.scrollIntoView({behavior:"smooth",block:"start"}); },150); });
+(function(){ const el=document.getElementById("liveHost"); if(el&&/^https?:$/.test(location.protocol)) el.textContent=location.host; })();
 </script>
 </body>
 </html>
