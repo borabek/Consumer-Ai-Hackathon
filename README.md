@@ -49,11 +49,12 @@ It's a static page plus three serverless functions, made for Vercel.
 
 | Variable | What it is |
 | --- | --- |
-| `AI_API_KEY` | API key for the AI provider (kept on the server) |
-| `AI_API_URL` | The provider's messages endpoint |
-| `AI_MODEL_FAST` | Model for text tasks |
-| `AI_MODEL_SMART` | Model for reading photos |
-| `AI_VERSION_HEADER` / `AI_API_VERSION` | The provider's API version header, if it needs one |
+| `AI_API_KEY` | API key for the AI provider (kept on the server, add it as a Secret) |
+| `AI_API_URL` | Gemini: `https://generativelanguage.googleapis.com/v1beta` · Anthropic: `https://api.anthropic.com/v1/messages` |
+| `AI_MODEL_FAST` | Model for text tasks (e.g. `gemini-3.1-flash-lite`) |
+| `AI_MODEL_SMART` | Model for reading photos and PDFs (e.g. `gemini-3.5-flash`) |
+| `AI_VERSION_HEADER` / `AI_API_VERSION` | Anthropic only: `anthropic-version` / `2023-06-01` |
+| `AI_FREE_TIER` | Optional. `1` if the AI plan may use content to improve its products (e.g. a free Gemini key): the upload screens then say so |
 | `AI_HOURLY_LIMIT` | Optional. Calls per visitor per hour (default 40) |
 | `AI_DAILY_LIMIT` | Optional. Total calls per day (default 3000) |
 

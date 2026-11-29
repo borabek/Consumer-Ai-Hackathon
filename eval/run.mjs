@@ -21,7 +21,14 @@ const truth = JSON.parse(fs.readFileSync(path.join(HERE, "truth.json"), "utf8"))
 const LIMIT = Number(process.env.EVAL_LIMIT || truth.length);
 const MIME = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".pdf": "application/pdf" };
 
-async function ask(file) {
+async function ask(file, attempt = 0) {
+  try { return await ask1(file); }
+  catch (e) { // free AI plans rate-limit hard: wait and retry
+    if (/HTTP (429|503)/.test(String(e.message)) && attempt < 5) { await new Promise((r) => setTimeout(r, 8000 * (attempt + 1))); return ask(file, attempt + 1); }
+    throw e;
+  }
+}
+async function ask1(file) {
   const type = MIME[path.extname(file)];
   const data = fs.readFileSync(path.join(HERE, "docs", file)).toString("base64");
   if (process.env.COUNTER_URL) {
@@ -31,6 +38,14 @@ async function ask(file) {
   }
   const { AI_API_URL, AI_API_KEY, AI_MODEL_SMART, AI_MODEL_FAST, AI_VERSION_HEADER, AI_API_VERSION } = process.env;
   if (!AI_API_URL || !AI_API_KEY) throw new Error("Set COUNTER_URL, or AI_API_URL and AI_API_KEY");
+  if (/generativelanguage\.googleapis\.com/.test(AI_API_URL)) {
+    const base = AI_API_URL.replace(/\/+$/, "").replace(/\/models\/.*$/, "");
+    const r = await fetch(`${base}/models/${AI_MODEL_SMART || AI_MODEL_FAST}:generateContent`, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": AI_API_KEY },
+      body: JSON.stringify({ contents: [{ role: "user", parts: [{ inline_data: { mime_type: type, data } }, { text: PROMPT }] }], generationConfig: { maxOutputTokens: 4096, temperature: 0.2 } }) });
+    if (!r.ok) throw new Error("HTTP " + r.status + " " + (await r.text()).slice(0, 200));
+    const j = await r.json();
+    return ((j.candidates?.[0]?.content?.parts) || []).filter((p) => !p.thought && typeof p.text === "string").map((p) => p.text).join("");
+  }
   const headers = { "content-type": "application/json", "x-api-key": AI_API_KEY };
   if (AI_VERSION_HEADER && AI_API_VERSION) headers[AI_VERSION_HEADER] = AI_API_VERSION;
   const block = type === "application/pdf" ? { type: "document", source: { type: "base64", media_type: type, data } } : { type: "image", source: { type: "base64", media_type: type, data } };
@@ -75,7 +90,7 @@ async function worker() {
     process.stdout.write(outcome === "different" ? "x" : outcome === "asked" ? "?" : ".");
   }
 }
-await Promise.all([worker(), worker(), worker()]);
+await Promise.all(Array.from({ length: Number(process.env.EVAL_CONCURRENCY || 2) }, worker));
 console.log("");
 const total = rows.length;
 const pct = (n, d) => (d ? ((100 * n) / d).toFixed(1) + "%" : "–");

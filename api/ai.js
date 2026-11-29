@@ -1,7 +1,10 @@
 // Server-side AI proxy. The API key never reaches the browser.
+// Works with two providers, picked from AI_API_URL:
+//   Anthropic: AI_API_URL=https://api.anthropic.com/v1/messages (+ AI_VERSION_HEADER/AI_API_VERSION)
+//   Gemini:    AI_API_URL=https://generativelanguage.googleapis.com/v1beta
 // Configure in Vercel → Settings → Environment Variables:
 //   AI_API_KEY      secret key
-//   AI_API_URL      messages endpoint
+//   AI_API_URL      provider endpoint (see above)
 //   AI_MODEL_FAST   model id for quick tasks (translation, Q&A)
 //   AI_MODEL_SMART  model id for reading photos
 //   AI_VERSION_HEADER  name of the provider's version header (optional)
@@ -49,32 +52,50 @@ module.exports = async (req, res) => {
   const smart = process.env.AI_MODEL_SMART || fast;
   const model = images.length || body.tier === "default" || body.tier === "complex" ? smart : fast;
 
-  const content = [
-    ...images.map((im) => DOC_TYPES.has(im.type)
-      ? { type: "document", source: { type: "base64", media_type: im.type, data: im.data } }
-      : { type: "image", source: { type: "base64", media_type: im.type, data: im.data } }),
-    { type: "text", text: prompt },
-  ];
-
+  const gemini = isGemini(url);
   try {
-    const upstream = await fetch(url, {
-      method: "POST",
-      headers: providerHeaders(key),
-      body: JSON.stringify({ model, max_tokens: 1500, messages: [{ role: "user", content }] }),
-    });
-    if (upstream.status === 429 || upstream.status === 529) return res.status(429).json({ error: "busy" });
+    const upstream = gemini ? await callGemini(url, key, model, images, prompt) : await callAnthropic(url, key, model, images, prompt);
+    if (upstream.status === 429 || upstream.status === 529 || upstream.status === 503) return res.status(429).json({ error: "busy" });
     if (!upstream.ok) {
       console.error("ai upstream", upstream.status, (await upstream.text()).slice(0, 300));
       return res.status(502).json({ error: "upstream" });
     }
     const j = await upstream.json();
-    const text = (j.content || []).filter((c) => c.type === "text").map((c) => c.text).join("");
+    const text = gemini
+      ? ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []).filter((p) => !p.thought && typeof p.text === "string").map((p) => p.text).join("")
+      : (j.content || []).filter((c) => c.type === "text").map((c) => c.text).join("");
+    if (!text) console.error("ai empty", gemini ? JSON.stringify((j.candidates && j.candidates[0] && j.candidates[0].finishReason) || j.promptFeedback || "").slice(0, 200) : j.stop_reason);
     return res.status(200).json({ text });
   } catch (e) {
     console.error("ai error", e);
     return res.status(502).json({ error: "upstream" });
   }
 };
+
+function isGemini(url) {
+  return process.env.AI_PROVIDER === "gemini" || /generativelanguage\.googleapis\.com/.test(url);
+}
+
+function callAnthropic(url, key, model, images, prompt) {
+  const content = [
+    ...images.map((im) => DOC_TYPES.has(im.type)
+      ? { type: "document", source: { type: "base64", media_type: im.type, data: im.data } }
+      : { type: "image", source: { type: "base64", media_type: im.type, data: im.data } }),
+    { type: "text", text: prompt },
+  ];
+  return fetch(url, { method: "POST", headers: providerHeaders(key), body: JSON.stringify({ model, max_tokens: 1500, messages: [{ role: "user", content }] }) });
+}
+
+// Gemini generateContent: photos and PDFs go inline; the key goes in a header, never in the URL.
+function callGemini(url, key, model, images, prompt) {
+  const base = url.replace(/\/+$/, "").replace(/\/models\/.*$/, "");
+  const parts = [...images.map((im) => ({ inline_data: { mime_type: im.type, data: im.data } })), { text: prompt }];
+  return fetch(`${base}/models/${encodeURIComponent(model)}:generateContent`, {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-goog-api-key": key },
+    body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { maxOutputTokens: 4096, temperature: 0.2 } }),
+  });
+}
 
 function providerHeaders(key) {
   const h = { "content-type": "application/json", "x-api-key": key };
