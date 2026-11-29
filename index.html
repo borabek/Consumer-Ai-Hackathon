@@ -224,6 +224,60 @@ h1.q{font-size:clamp(26px,6vw,34px);line-height:1.12;letter-spacing:-.02em;margi
 a.radarmini{display:block;text-decoration:none;color:var(--ink)}
 .outcome{margin-top:8px}
 details.checksbox>summary{font-size:16px;font-weight:700;padding:4px 0}
+
+/* ---- v6: app-like, shallow layout ---- */
+body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+main{padding-top:10px}
+.bottomnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(720px,100%);z-index:30;display:grid;grid-template-columns:repeat(5,1fr);
+  background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);
+  padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+@media (min-width:740px){.bottomnav{bottom:12px;border:1px solid var(--line);border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.12)}}
+.bottomnav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:700;color:var(--muted);text-decoration:none;border-radius:14px;min-height:54px}
+.bottomnav a .ni{font-size:22px;line-height:1;filter:grayscale(.6);opacity:.8}
+.bottomnav a[aria-current="page"]{color:var(--accent);background:var(--accent-bg)}
+.bottomnav a[aria-current="page"] .ni{filter:none;opacity:1}
+.toast{bottom:calc(96px + env(safe-area-inset-bottom))}
+.hero h1{font-size:clamp(26px,6.4vw,34px)}
+.hero p{font-size:16px;margin-bottom:14px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 14px}
+@media (min-width:640px){.tiles{grid-template-columns:repeat(3,1fr)}}
+.tile{appearance:none;font:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-height:108px;padding:14px;
+  background:var(--paper);border:1px solid var(--line);border-radius:18px;text-decoration:none;color:var(--ink);transition:transform .1s,border-color .1s}
+.tile:hover,.tile:focus-visible{border-color:var(--accent);transform:translateY(-1px)}
+.tile:active{transform:scale(.98)}
+.tile .ti{font-size:26px;width:46px;height:46px;border-radius:13px;background:var(--accent-bg);display:grid;place-items:center}
+.tile b{font-size:16px;line-height:1.25}
+.trustline{font-size:13px;color:var(--muted);text-align:center;margin:4px 0 12px}
+.list{display:grid;gap:8px;margin-bottom:14px}
+.row-link{display:grid;grid-template-columns:40px 1fr 16px;gap:12px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px 14px;text-decoration:none;color:var(--ink);min-height:64px}
+.row-link .ai{font-size:22px;width:40px;height:40px;border-radius:12px;background:var(--accent-bg);display:grid;place-items:center}
+.row-link b{display:block;font-size:16px}.row-link small{display:block;color:var(--muted);font-size:13px}
+.row-link .arrow{color:var(--muted);font-size:22px}
+.accgroup{display:grid;gap:8px;margin:12px 0}
+details.acc{background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+details.acc.solo{margin:0 0 12px}
+details.acc>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:40px 1fr 18px;gap:12px;align-items:center;padding:12px 14px;min-height:62px}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary::after{content:"›";font-size:22px;color:var(--muted);transform:rotate(90deg);transition:transform .15s;justify-self:end}
+details.acc[open]>summary::after{transform:rotate(-90deg)}
+details.acc>summary .ai{font-size:20px;width:40px;height:40px;border-radius:12px;background:var(--accent-bg);display:grid;place-items:center}
+details.acc>summary b{display:block;font-size:16px}
+details.acc>summary small{display:block;color:var(--muted);font-size:13px;font-weight:500}
+details.acc[open]>summary{border-bottom:1px solid var(--line)}
+.accbody{padding:14px}
+.accbody .card{border:0;padding:0;margin:0;background:none;box-shadow:none}
+.accbody .card>h2:first-child{display:none}
+.accbody .card>h2:first-child+.sub{display:none}
+.accbody .facts{margin:0}
+.verdict ul{margin:8px 0 0}
+.verdict .btns{margin-top:12px}
+.verdict .vs{margin-top:2px}
+ol.todo.plain{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 4px}
+.btns.quiet{justify-content:center;margin:4px 0 8px}
+details.moreopts{margin-top:8px}
+details.moreopts>summary{font-size:14px;color:var(--accent);font-weight:700;cursor:pointer;padding:4px 0}
+textarea.draftedit{min-height:200px;max-height:320px}
+.wiz-head{margin-top:4px}
 </style>
 </head>
 <body>
@@ -233,18 +287,15 @@ details.checksbox>summary{font-size:16px;font-weight:700;padding:4px 0}
       <a class="logo" href="#home" aria-label="Counter home"><span class="mark">C</span>Counter</a>
       <a class="helpbtn" href="#help">Need help?</a>
     </div>
-    <nav class="tabs" id="tabs" aria-label="Sections">
-      <a href="#home" data-r="home">Home</a>
-      <a href="#notice" data-r="notice">Rent increase</a>
-      <a href="#evict" data-r="evict">Notice to leave</a>
-      <a href="#message" data-r="message">Landlord message</a>
-      <a href="#ask" data-r="ask">Ask</a>
-      <a href="#letters" data-r="letters">Letters</a>
-      <a href="#radar" data-r="radar">Next increase</a>
-      <a href="#pool" data-r="pool">Real rents</a>
-    </nav>
   </div>
 </header>
+<nav class="bottomnav" id="tabs" aria-label="Main">
+  <a href="#home" data-r="home"><span class="ni" aria-hidden="true">🏠</span>Home</a>
+  <a href="#notice" data-r="notice"><span class="ni" aria-hidden="true">📄</span>Rent rise</a>
+  <a href="#ask" data-r="ask"><span class="ni" aria-hidden="true">🙋</span>Ask</a>
+  <a href="#letters" data-r="letters"><span class="ni" aria-hidden="true">✍️</span>Letters</a>
+  <a href="#more" data-r="more"><span class="ni" aria-hidden="true">☰</span>More</a>
+</nav>
 
 <main class="wrap">
 
@@ -252,61 +303,41 @@ details.checksbox>summary{font-size:16px;font-weight:700;padding:4px 0}
 <section id="v-home" data-view>
   <div class="hero home-hero">
     <p class="eyebrow">For renters in England</p>
-    <h1>Is your landlord allowed to put your rent up?</h1>
-    <p>Answer a few easy questions. In about 2 minutes, Counter tells you whether the increase follows the rules and what to say back.</p>
+    <h1>What's happening with your home?</h1>
   </div>
   <div id="homeCase"></div>
-  <div class="choices">
-    <a class="choice" href="#notice">
-      <span class="ce" aria-hidden="true">📄</span>
-      <span><b>I got a rent increase</b><small>Check the letter or form, step by step</small></span>
-      <span class="arrow" aria-hidden="true">›</span>
-    </a>
-    <a class="choice" href="#evict">
-      <span class="ce" aria-hidden="true">🚪</span>
-      <span><b>I got a notice to leave</b><small>Section 21, Section 8, or a letter telling me to go</small></span>
-      <span class="arrow" aria-hidden="true">›</span>
-    </a>
-    <a class="choice" href="#message">
-      <span class="ce" aria-hidden="true">💬</span>
-      <span><b>A landlord or agent messaged me</b><small>See if they asked for something that's banned</small></span>
-      <span class="arrow" aria-hidden="true">›</span>
-    </a>
-    <a class="choice" href="#radar">
-      <span class="ce" aria-hidden="true">📅</span>
-      <span><b>When can my rent go up next?</b><small>Find the earliest date and get a reminder</small></span>
-      <span class="arrow" aria-hidden="true">›</span>
-    </a>
-    <a class="choice" href="#ask">
-      <span class="ce" aria-hidden="true">🙋</span>
-      <span><b>Ask a question</b><small>Pets, deposits, repairs, moving out, in any language</small></span>
-      <span class="arrow" aria-hidden="true">›</span>
-    </a>
-    <a class="choice" href="#letters">
-      <span class="ce" aria-hidden="true">✍️</span>
-      <span><b>Write to my landlord</b><small>Repairs, pets, moving out, deposit</small></span>
-      <span class="arrow" aria-hidden="true">›</span>
-    </a>
-    <a class="choice" href="#pool">
-      <span class="ce" aria-hidden="true">🏠</span>
-      <span><b>What do people really pay?</b><small>Rents shared by renters near you</small></span>
-      <span class="arrow" aria-hidden="true">›</span>
-    </a>
+  <div class="tiles">
+    <a class="tile" href="#notice"><span class="ti" aria-hidden="true">📄</span><b>My rent is going up</b></a>
+    <a class="tile" href="#evict"><span class="ti" aria-hidden="true">🚪</span><b>I got a notice to leave</b></a>
+    <a class="tile" href="#message"><span class="ti" aria-hidden="true">💬</span><b>Check a landlord's message</b></a>
+    <a class="tile" href="#ask"><span class="ti" aria-hidden="true">🙋</span><b>Ask a question</b></a>
+    <a class="tile" href="#letters"><span class="ti" aria-hidden="true">✍️</span><b>Write to my landlord</b></a>
+    <a class="tile" href="#radar"><span class="ti" aria-hidden="true">📅</span><b>When can my rent go up?</b></a>
   </div>
-  <ul class="trust">
-    <li><span aria-hidden="true">✓</span> Free to use</li>
-    <li><span aria-hidden="true">✓</span> Based on the GOV.UK rules from 1 May 2026</li>
-    <li><span aria-hidden="true">✓</span> Counter doesn&#39;t save your details or photos</li>
-  </ul>
-  <div class="card soft">
-    <h2>Good to know</h2>
-    <ul class="facts">
-      <li>Your rent can go up <b>only once a year</b>, and not in your first year.</li>
-      <li>You must get <b>at least 2 months' notice</b>, on an official form called <b>Form 4A</b>.</li>
-      <li>If you think the new rent is too high, you can <b>ask a tribunal to check it</b>. It can't make your rent higher than your landlord asked for.</li>
-      <li>You <b>can't be evicted</b> for challenging a rent increase.</li>
-    </ul>
-    <p class="ticker" id="ticker"></p>
+  <p class="trustline">✓ Free &nbsp;·&nbsp; ✓ GOV.UK rules &nbsp;·&nbsp; ✓ Private</p>
+  <details class="acc solo">
+    <summary><span class="ai" aria-hidden="true">💡</span><span><b>4 rules every renter should know</b></span></summary>
+    <div class="accbody">
+      <ul class="facts">
+        <li>Rent can go up <b>only once a year</b>, and not in your first year.</li>
+        <li>You must get <b>at least 2 months' notice</b> on an official form, <b>Form 4A</b>.</li>
+        <li>Think it's too high? <b>A tribunal can check it</b>, and it can't make it higher than your landlord asked.</li>
+        <li>You <b>can't be evicted</b> for challenging a rent increase.</li>
+      </ul>
+    </div>
+  </details>
+  <p class="ticker" id="ticker"></p>
+</section>
+
+<!-- ============ MORE ============ -->
+<section id="v-more" data-view class="hidden">
+  <div class="hero"><h1>More</h1></div>
+  <div class="list">
+    <a class="row-link" href="#evict"><span class="ai" aria-hidden="true">🚪</span><span><b>Notice to leave</b><small>Section 21, Section 8 or a letter</small></span><span class="arrow">›</span></a>
+    <a class="row-link" href="#message"><span class="ai" aria-hidden="true">💬</span><span><b>Landlord's message</b><small>Bidding, upfront rent, discrimination</small></span><span class="arrow">›</span></a>
+    <a class="row-link" href="#radar"><span class="ai" aria-hidden="true">📅</span><span><b>Next rent rise</b><small>The earliest date, with a reminder</small></span><span class="arrow">›</span></a>
+    <a class="row-link" href="#pool"><span class="ai" aria-hidden="true">🏠</span><span><b>Real rents</b><small>What people nearby actually pay</small></span><span class="arrow">›</span></a>
+    <a class="row-link" href="#help"><span class="ai" aria-hidden="true">📞</span><span><b>Talk to a person</b><small>Shelter and Citizens Advice, free</small></span><span class="arrow">›</span></a>
   </div>
   <div id="homeShare"></div>
 </section>
@@ -316,7 +347,7 @@ details.checksbox>summary{font-size:16px;font-weight:700;padding:4px 0}
   <div class="hero">
     <p class="eyebrow">Don't panic</p>
     <h1>Got a notice to leave your home?</h1>
-    <p>A notice is not an eviction. Only a court can order you to leave, and only bailiffs can make you. Let's check your notice.</p>
+    <p>A notice isn't an eviction. Only a court can make you leave.</p>
   </div>
   <div class="card">
     <div class="btns ai-only-wrap">
@@ -357,13 +388,13 @@ details.checksbox>summary{font-size:16px;font-weight:700;padding:4px 0}
 <section id="v-letters" data-view class="hidden">
   <div class="hero">
     <h1>Write to your landlord.</h1>
-    <p>Pick what you need. Counter writes a clear, polite letter you can send by email or WhatsApp, and keeps a note of the date.</p>
+    <p>Pick one. Counter writes it for you.</p>
   </div>
-  <div class="choices" id="letterChoices">
-    <button class="choice" type="button" data-letter="repair"><span class="ce" aria-hidden="true">🔧</span><span><b>Ask for a repair</b><small>Damp, heating, leaks, broken things</small></span><span class="arrow" aria-hidden="true">›</span></button>
-    <button class="choice" type="button" data-letter="pet"><span class="ce" aria-hidden="true">🐶</span><span><b>Ask to keep a pet</b><small>Your landlord must reply within 28 days</small></span><span class="arrow" aria-hidden="true">›</span></button>
-    <button class="choice" type="button" data-letter="leave"><span class="ce" aria-hidden="true">📦</span><span><b>Give notice to move out</b><small>Find your earliest leaving date</small></span><span class="arrow" aria-hidden="true">›</span></button>
-    <button class="choice" type="button" data-letter="deposit"><span class="ce" aria-hidden="true">💷</span><span><b>Check my deposit</b><small>Is it too big? Is it protected?</small></span><span class="arrow" aria-hidden="true">›</span></button>
+  <div class="tiles" id="letterChoices">
+    <button class="tile" type="button" data-letter="repair"><span class="ti" aria-hidden="true">🔧</span><b>Ask for a repair</b></button>
+    <button class="tile" type="button" data-letter="pet"><span class="ti" aria-hidden="true">🐶</span><b>Ask to keep a pet</b></button>
+    <button class="tile" type="button" data-letter="leave"><span class="ti" aria-hidden="true">📦</span><b>Give notice to move out</b></button>
+    <button class="tile" type="button" data-letter="deposit"><span class="ti" aria-hidden="true">💷</span><b>Check my deposit</b></button>
   </div>
   <div id="letterForm"></div>
   <div id="repairLog"></div>
@@ -373,7 +404,7 @@ details.checksbox>summary{font-size:16px;font-weight:700;padding:4px 0}
 <section id="v-ask" data-view class="hidden">
   <div class="hero">
     <h1>Ask about your rights as a renter.</h1>
-    <p>Ask in your own words, in any language. Answers come only from GOV.UK, Shelter and Citizens Advice, with the source shown.</p>
+    <p>In your own words, in any language. Answers come from GOV.UK, Shelter and Citizens Advice.</p>
   </div>
   <div class="card">
     <div class="field"><label class="f" for="askQ">Your question</label>
@@ -549,7 +580,7 @@ details.checksbox>summary{font-size:16px;font-weight:700;padding:4px 0}
 <section id="v-message" data-view class="hidden">
   <div class="hero">
     <h1>Did a landlord or agent just ask for that?</h1>
-    <p>Paste a message or upload a screenshot. Counter flags things that are now banned in England, like bidding wars and big upfront payments.</p>
+    <p>Paste it or add a screenshot. Counter spots what's now banned.</p>
   </div>
   <div class="card">
     <div class="field"><label class="f" for="msgText">The message</label>
@@ -569,7 +600,7 @@ details.checksbox>summary{font-size:16px;font-weight:700;padding:4px 0}
 <section id="v-radar" data-view class="hidden">
   <div class="hero">
     <h1>When can your rent go up next?</h1>
-    <p>Rent can go up only once a year, and never in the first year. Find out the earliest date, and get a reminder before a notice can arrive.</p>
+    <p>Once a year at most, never in your first year. Get your date and a reminder.</p>
   </div>
   <div class="card">
     <div class="row">
@@ -587,7 +618,7 @@ details.checksbox>summary{font-size:16px;font-weight:700;padding:4px 0}
 <section id="v-pool" data-view class="hidden">
   <div class="hero">
     <h1>Real rents, from real renters.</h1>
-    <p>Adverts show what landlords hope for. Agreed rents show what people actually pay, and they are the strongest evidence at a tribunal. Every share makes the next renter's case stronger.</p>
+    <p>What people nearby actually pay. Every share helps the next renter.</p>
   </div>
   <div class="card">
     <h2>Look up an area</h2>
@@ -914,9 +945,11 @@ function icsFile(title,dateT,desc){
 /* ---------- Router ---------- */
 function route(){
   const r=(location.hash||"#home").slice(1).split("?")[0];
-  const name=["home","help","ask","letters","evict","notice","message","radar","pool","stats"].includes(r)?r:"home";
+  const name=["home","more","help","ask","letters","evict","notice","message","radar","pool","stats"].includes(r)?r:"home";
   $$("[data-view]").forEach(v=>v.classList.toggle("hidden",v.id!=="v-"+name));
-  $$("#tabs a").forEach(a=>{ if(a.dataset.r===name) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  const navKey={home:"home",notice:"notice",ask:"ask",letters:"letters"}[name]||"more";
+  $$("#tabs a").forEach(a=>{ if(a.dataset.r===navKey) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  if(name==="letters"){ const lc=$("#letterChoices"); if(lc&&!$("#letterCard")) lc.classList.remove("hidden"); }
   if(name==="radar") prefillRadar();
   if(name==="home"&&typeof renderHomeCase==="function") renderHomeCase();
   if(name==="ask"&&typeof initAsk==="function") initAsk();
@@ -1076,6 +1109,24 @@ function runCheck(){
   store.set("tenancy",{tenancyStart:inp.tenancyStart,lastIncrease:inp.lastIncrease,neverIncreased:inp.neverIncreased,rent:toMonthly(Number(inp.currentRent)||0,inp.period)||null});
 }
 
+/* ---------- Simple UI helpers ---------- */
+function acc(icon,title,sub,build,open){
+  const d=h("details",{class:"acc",open:open?true:null});
+  const body=h("div",{class:"accbody"}); let built=false;
+  const ensure=()=>{ if(built) return; built=true; const c=build(); if(c) body.append(c); };
+  d.append(h("summary",null,h("span",{class:"ai","aria-hidden":"true",text:icon}),h("span",null,h("b",{text:title}),sub?h("small",{text:sub}):null)),body);
+  if(open) ensure();
+  d.addEventListener("toggle",()=>{ if(!d.open) return; ensure();
+    const g=d.parentElement; if(g&&g.classList.contains("accgroup")) [...g.children].forEach(o=>{ if(o!==d&&o.open) o.open=false; });
+    setTimeout(()=>d.scrollIntoView({behavior:"smooth",block:"nearest"}),60); });
+  return d;
+}
+function accGroup(items){ return h("div",{class:"accgroup"},items.filter(Boolean)); }
+function shareCounter(){
+  const msg="Got a rent increase, a notice to leave or a dodgy message from a landlord? Counter checks it in 2 minutes: "+APP_URL;
+  if(navigator.share){ navigator.share({title:"Counter",text:msg,url:APP_URL}).catch(()=>{}); return; }
+  const a=h("a",{href:"https://wa.me/?text="+encodeURIComponent(msg),target:"_blank",rel:"noopener"}); document.body.append(a); a.click(); a.remove();
+}
 function checkList(checks){
   const sym={pass:"✓",fail:"✕",unsure:"?",info:"i"};
   return h("ul",{class:"checks"},checks.map(c=>h("li",null,
@@ -1124,36 +1175,46 @@ function renderResults(r,inp){
   if(r.verdict==="invalid"){
     v=h("div",{class:"verdict bad"},h("div",{class:"emoji",text:"✋"}),
       h("p",{class:"vt",text:"You probably don't have to pay the new rent."}),
-      h("p",{class:"vs",text:inp.formType==="letter"?"A rent increase has to come on an official form. This doesn't, so it's only a request.":"This notice doesn't seem to follow the rules:"}),
-      inp.formType==="letter"?null:h("ul",null,fails.map(c=>h("li",null,h("b",{text:c.title}),h("div",{class:"cd",text:c.detail})))));
-    todo=["Keep paying your current rent"+(Number(inp.currentRent)>0?" of "+cur:"")+".","Send your landlord the reply below. It explains why, politely.","If they send a new notice, check it here again."];
+      h("p",{class:"vs",text:inp.formType==="letter"?"A rent increase has to come on an official form. This is only a request.":"The notice breaks "+(fails.length===1?"a rule":fails.length+" rules")+":"}),
+      inp.formType==="letter"?null:h("ul",null,fails.map(c=>h("li",null,h("b",{text:c.title})))));
+    todo=["Keep paying "+(Number(inp.currentRent)>0?cur:"your current rent")+".","Send your landlord the reply below."];
   } else if(r.verdict==="challenge"){
     v=h("div",{class:"verdict good"},h("div",{class:"emoji",text:"⏳"}),
-      h("p",{class:"vt",text:"The notice follows the rules, but you can still question the amount."}),
-      h("p",{class:"vs",text:"A tribunal can check whether "+money(Number(inp.proposedRent))+" is fair. It can't make your rent higher than that, and you can't be evicted for asking."}),
-      h("div",{class:"countdown"},h("span",{class:"n",text:String(r.daysLeft)}),h("span",{text:"day"+(r.daysLeft===1?"":"s")+" left to apply (before "+fmt(r.start)+")"})));
-    todo=["Ask your landlord for a fairer rent. A letter is ready below.","Add rents of similar homes nearby as evidence.","If you can't agree, apply to the tribunal before "+fmt(r.start)+".","Until it's decided, keep paying "+cur+"."];
+      h("p",{class:"vt",text:"The notice is valid, but you can question the amount."}),
+      h("div",{class:"countdown"},h("span",{class:"n",text:String(r.daysLeft)}),h("span",{text:"day"+(r.daysLeft===1?"":"s")+" to challenge it (before "+fmt(r.start)+")"})),
+      h("div",{class:"btns"},h("button",{class:"btn small",type:"button",text:"📅 Remind me",onclick:()=>{
+        const remind=addDays(r.start,-7); const t=parseD(todayISO()); const when=remind>t?remind:t;
+        saveFile("counter-rent-deadline.ics",icsFile("Challenge my rent increase before "+fmt(r.start),when,"Your new rent starts "+fmt(r.start)+". To challenge it, apply to the tribunal before then: "+LINKS.tribunal),"text/calendar"); logEvent("ics");}})));
+    todo=["Ask your landlord for a fairer rent.","If you can't agree, apply to the tribunal before "+fmt(r.start)+". It can't raise your rent, and you can't be evicted for it.","Keep paying "+cur+" until it's decided."];
   } else if(r.verdict==="late"){
     v=h("div",{class:"verdict warn"},h("div",{class:"emoji",text:"⌛"}),h("p",{class:"vt",text:"It's too late to challenge this one."}),
-      h("p",{class:"vs",text:"You had to apply before the new rent started on "+fmt(r.start)+". Shelter can tell you what you can still do."}),
-      h("div",{class:"btns"},h("a",{class:"btn small",href:"#help",text:"Talk to someone"})));
+      h("p",{class:"vs",text:"You had to apply before "+fmt(r.start)+"."}),h("div",{class:"btns"},h("a",{class:"btn small",href:"#help",text:"Talk to someone"})));
   } else if(r.verdict==="out"){
     v=h("div",{class:"verdict warn"},h("div",{class:"emoji",text:"🧭"}),h("p",{class:"vt",text:"Your rules are different."}),
-      h("p",{class:"vs",text:"Counter checks rules for private renters in England. Shelter or Citizens Advice can help with yours."}),
-      h("div",{class:"btns"},h("a",{class:"btn small",href:"#help",text:"Talk to someone"})));
+      h("p",{class:"vs",text:"Counter checks private renting in England."}),h("div",{class:"btns"},h("a",{class:"btn small",href:"#help",text:"Talk to someone"})));
   } else {
     v=h("div",{class:"verdict warn"},h("div",{class:"emoji",text:"✏️"}),h("p",{class:"vt",text:"We need a little more information."}),
-      h("p",{class:"vs",text:"Tap “Change my answers” and fill in the parts marked ? below."}));
+      h("p",{class:"vs",text:"Tap “Change my answers” and fill in the parts marked ?."}));
   }
   box.append(v);
-  if(r.unsure&&r.verdict!=="incomplete") box.append(h("p",{class:"note",text:"Some answers weren't certain (marked ? below), so this result could change. If in doubt, ask Shelter."}));
-  if(todo) box.append(h("div",{class:"card"},h("h2",{text:"What to do now"}),h("ol",{class:"todo"},todo.map(t=>h("li",null,h("span",{text:t}))))));
-  if(r.verdict==="invalid") box.append(replyCard(r,inp));
-  if(r.verdict==="challenge"){ box.append(challengeCard(r,inp)); box.append(evidenceCard(r,inp)); box.append(mr1Card(r,inp)); }
-  if(r.verdict!=="incomplete"){ const lc=langCard(()=>plainSummary(r,inp)); if(lc) box.append(lc); }
-  box.append(h("div",{class:"card"},h("details",{class:"checksbox",open:r.verdict==="incomplete"?true:null},h("summary",{text:"See everything we checked ("+r.checks.length+")"}),checkList(r.checks))));
-  if(r.verdict==="invalid"||r.verdict==="challenge") box.append(nextCard(r,inp));
-  box.append(shareCounterCard());
+  if(r.unsure&&r.verdict!=="incomplete") box.append(h("p",{class:"note",text:"Some answers weren't certain, so this could change."}));
+  if(todo) box.append(h("ol",{class:"todo plain"},todo.map(t=>h("li",null,h("span",{text:t})))));
+  const items=[];
+  if(r.verdict==="invalid") items.push(acc("📨","Your reply to the landlord","Ready to copy and send",()=>replyCard(r,inp),true));
+  if(r.verdict==="challenge"){
+    items.push(acc("📨","Ask for a fairer rent","A letter to your landlord",()=>challengeCard(r,inp)));
+    items.push(acc("📊","Your evidence","Rents of similar homes nearby",()=>evidenceCard(r,inp)));
+    items.push(acc("📝","Tribunal form answers","Ready to copy into Form MR1",()=>mr1Card(r,inp)));
+  }
+  if(r.verdict!=="incomplete"&&CAP.ai) items.push(acc("🌍","Explain in my language","17 languages, read aloud",()=>langCard(()=>plainSummary(r,inp))));
+  items.push(acc("🔍","What we checked",r.checks.length+" checks",()=>checkList(r.checks),r.verdict==="incomplete"));
+  box.append(accGroup(items));
+  if(r.verdict==="invalid"||r.verdict==="challenge"){
+    box.append(h("div",{class:"btns quiet"},
+      h("a",{class:"btn ghost small",href:"#radar",text:"📅 Next rent rise"}),
+      h("button",{class:"btn ghost small",type:"button",text:"🏠 Share what I pay",onclick:()=>{const d=districtFrom(inp.address); if(d) $("#sDistrict").value=d; $("#sRent").value=Math.round(toMonthly(Number(inp.currentRent)||0,inp.period))||""; location.hash="#pool";}}),
+      h("button",{class:"btn ghost small",type:"button",text:"📤 Tell a friend",onclick:shareCounter})));
+  }
 }
 
 function letterHead(inp){
@@ -1180,22 +1241,23 @@ function negotiateLetter(r,inp,ev){
   return s;
 }
 function draftBlock(getText,filename,subject){
-  const ta=h("textarea",{class:"draftedit","aria-label":"Draft letter"}); ta.value=getText();
+  const ta=h("textarea",{class:"draftedit","aria-label":"Letter"}); ta.value=getText();
   const st=h("div",{class:"status"});
-  const polish=h("button",{class:"btn ghost small ai-only",type:"button",text:"✨ Make it sound more natural",onclick:async()=>{
-    if(!CAP.ai) return; st.className="status"; st.replaceChildren(h("span",{class:"spin"}),"Polishing…");
+  const go=(href)=>{const a=h("a",{href,target:"_blank",rel:"noopener"});document.body.append(a);a.click();a.remove();};
+  const sendBtn=h("button",{class:"btn ghost small",type:"button",text:"📤 Send",onclick:()=>{
+    if(navigator.share){ navigator.share({title:subject||"Letter",text:ta.value}).catch(()=>{}); return; }
+    more.open=true; }});
+  const polish=CAP.ai?h("button",{class:"btn ghost small",type:"button",text:"✨ Make it sound natural",onclick:async()=>{
+    st.className="status"; st.replaceChildren(h("span",{class:"spin"}),"Rewriting…");
     try{ const r=await CAP.ai("Rewrite this letter from a tenant to their landlord in plain, polite, firm British English. Keep every fact, date, amount, legal point and link exactly as given. Do not add any new facts or legal claims. Keep [placeholders] as they are. Return only the letter.\n\n---\n"+ta.value,{modelTier:"quick",onText:({text})=>{ta.value=text;}});
-      if(r&&r.text) ta.value=r.text.trim(); st.className="status ok"; st.textContent="Polished. Check it before you send it."; }
-    catch(e){ aiError(e,st); }
-  }});
-  if(CAP.ai) polish.style.display="inline-flex";
-  return h("div",null,ta,h("div",{class:"btns"},
-    h("button",{class:"btn small",type:"button",text:"Copy",onclick:()=>copyText(ta.value)}),
-    h("button",{class:"btn ghost small",type:"button",text:"Download",onclick:()=>saveFile(filename,ta.value,"text/plain")}),
-    h("button",{class:"btn ghost small",type:"button",text:"✉️ Email",onclick:()=>{const a=h("a",{href:"mailto:?subject="+encodeURIComponent(subject||"About my tenancy")+"&body="+encodeURIComponent(ta.value.slice(0,1800)),target:"_blank",rel:"noopener"});document.body.append(a);a.click();a.remove();}}),
-    h("button",{class:"btn ghost small",type:"button",text:"WhatsApp",onclick:()=>{const a=h("a",{href:"https://wa.me/?text="+encodeURIComponent(ta.value.slice(0,3000)),target:"_blank",rel:"noopener"});document.body.append(a);a.click();a.remove();}}),
-    speakBtn(()=>ta.value),
-    polish),st);
+      if(r&&r.text) ta.value=r.text.trim(); st.className="status ok"; st.textContent="Done. Check it before you send it."; }
+    catch(e){ aiError(e,st); } }}):null;
+  const more=h("details",{class:"moreopts"},h("summary",{text:"More options"}),h("div",{class:"btns"},
+    h("button",{class:"btn ghost small",type:"button",text:"✉️ Email",onclick:()=>go("mailto:?subject="+encodeURIComponent(subject||"About my tenancy")+"&body="+encodeURIComponent(ta.value.slice(0,1800)))}),
+    h("button",{class:"btn ghost small",type:"button",text:"WhatsApp",onclick:()=>go("https://wa.me/?text="+encodeURIComponent(ta.value.slice(0,3000)))}),
+    h("button",{class:"btn ghost small",type:"button",text:"⬇️ Download",onclick:()=>saveFile(filename,ta.value,"text/plain")}),
+    speakBtn(()=>ta.value),polish));
+  return h("div",null,ta,h("div",{class:"btns"},h("button",{class:"btn small",type:"button",text:"Copy",onclick:()=>copyText(ta.value)}),sendBtn),more,st);
 }
 function replyCard(r,inp){
   return h("div",{class:"card"},h("h2",{text:"Your reply to the landlord"}),
@@ -1341,14 +1403,17 @@ function renderMsg(flags,aiFlags){
   if(looksLikeIncrease($("#msgText").value)) box.append(increaseCard());
   const fails=flags.filter(f=>f.status==="fail");
   const all=[...flags,...(aiFlags||[]).filter(a=>!flags.some(f=>f.id===a.id))];
-  if(!all.length){ box.append(h("div",{class:"verdict good"},h("p",{class:"vt",text:"Nothing banned spotted."}),h("p",{class:"vs",text:"Counter didn't find bidding, big upfront payments, Section 21 or discrimination. Something still feel off? Ask Shelter."}))); return; }
-  box.append(h("div",{class:"verdict "+(fails.length?"bad":"warn")},h("p",{class:"vt",text:fails.length?fails.length+" thing"+(fails.length===1?"":"s")+" here "+(fails.length===1?"is":"are")+" now banned.":"Worth checking."}),
-    h("p",{class:"vs",text:fails.length?"You don't have to agree to these. A reply is below.":"Nothing clearly banned, but check the points below."})));
-  box.append(h("div",{class:"card"},h("h2",{text:"What we found"}),all.map(f=>h("div",{class:"flag "+(f.status||"unsure")},
-    h("div",{class:"ct",text:(f.status==="fail"?"✕ ":"? ")+f.title+(f.ai?" (worth checking)":"")}),h("div",{class:"cd",text:f.law}),
-    f.quote?h("q",{text:f.quote}):null,f.link?h("div",{class:"cl"},safeLink(f.link,"Source")):null))));
-  box.append(h("div",{class:"card"},h("h2",{text:"Your reply"}),draftBlock(()=>msgReply(all),"reply.txt","Your message")));
-  const lc=langCard(()=>all.map(f=>f.title+": "+f.law).join("\n\n")); if(lc) box.append(lc);
+  if(!all.length){ box.append(h("div",{class:"verdict good"},h("div",{class:"emoji",text:"👍"}),h("p",{class:"vt",text:"Nothing banned spotted."}),h("p",{class:"vs",text:"Still feel off? Ask Shelter."}))); return; }
+  box.append(h("div",{class:"verdict "+(fails.length?"bad":"warn")},h("div",{class:"emoji",text:fails.length?"✋":"🔎"}),
+    h("p",{class:"vt",text:fails.length?fails.length+" thing"+(fails.length===1?"":"s")+" here "+(fails.length===1?"is":"are")+" not allowed.":"Worth checking."}),
+    h("ul",null,(fails.length?fails:all).map(f=>h("li",null,h("b",{text:f.title})))),
+    fails.length&&all.length>fails.length?h("p",{class:"vs",text:"Also check: "+all.filter(f=>!fails.includes(f)).map(f=>f.title.replace(/^Check the /,"the ")).join(", ")+"."}):null));
+  box.append(accGroup([
+    acc("📨","Your reply","Ready to copy and send",()=>draftBlock(()=>msgReply(all),"reply.txt","Your message"),true),
+    acc("🔍","Why",all.length+" rule"+(all.length===1?"":"s"),()=>h("div",null,all.map(f=>h("div",{class:"flag "+(f.status||"unsure")},
+      h("div",{class:"ct",text:f.title}),h("div",{class:"cd",text:f.law}),f.quote?h("q",{text:f.quote}):null,f.link?h("div",{class:"cl"},safeLink(f.link,"Source")):null)))),
+    CAP.ai?acc("🌍","Explain in my language","17 languages, read aloud",()=>langCard(()=>all.map(f=>f.title+": "+f.law).join("\n\n"))):null
+  ]));
 }
 async function runMsg(imageBlob){
   const text=$("#msgText").value.trim(); const st=$("#msgStatus");
@@ -1734,7 +1799,8 @@ function earliestLeave(todayT,rentDay){
   return min;
 }
 function openLetter(kind){
-  const box=$("#letterForm"); box.replaceChildren();
+  const box=$("#letterForm"); box.replaceChildren(); $("#letterChoices").classList.add("hidden");
+  const back=h("button",{class:"back",type:"button",text:"‹ All letters",onclick:()=>{box.replaceChildren();$("#letterChoices").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});}});
   const p=sharedPeople(); const out=h("div"); const st=h("div",{class:"status"});
   const today=parseD(todayISO());
   let title,intro,fields,build,validate,subject,onMake;
@@ -1799,7 +1865,7 @@ function openLetter(kind){
     onMake=()=>logEvent("letter",{k:"deposit"});
   }
   const make=h("button",{class:"btn wide",type:"button",text:"Write my letter",onclick:()=>{st.textContent=""; if(!validate()) return; p.save(); out.replaceChildren(h("h3",{text:"Your letter"}),draftBlock(build,kind+"-letter.txt",subject)); onMake&&onMake(); out.scrollIntoView({behavior:"smooth",block:"start"});}});
-  box.append(h("div",{class:"card",id:"letterCard"},h("h2",{text:title}),h("p",{class:"sub",text:intro}),...fields,h("details",{class:"explain"},h("summary",{text:"Your details"}),...p.fields),make,st,out));
+  box.append(back,h("div",{class:"card",id:"letterCard"},h("h2",{text:title}),h("p",{class:"sub",text:intro}),...fields,h("details",{class:"explain"},h("summary",{text:"Your details"}),...p.fields),make,st,out));
   $("#letterCard").scrollIntoView({behavior:"smooth",block:"start"});
 }
 $$("[data-letter]").forEach(b=>b.addEventListener("click",()=>openLetter(b.dataset.letter)));
@@ -1845,16 +1911,17 @@ function renderEviction(){
   st.textContent=""; const r=evaluateEviction(x); const box=$("#evResults"); box.replaceChildren(); logEvent("evict"); if(r.verdict==="invalid") logEvent("invalid");
   const always=h("ul",null,h("li",{text:"You don't have to leave on the date in the notice."}),h("li",{text:"Only a court can order you to leave, and only court bailiffs can remove you."}),h("li",{text:"Changing the locks or forcing you out without following the legal process could be an illegal eviction."}));
   const V={invalid:["bad","✋","This notice doesn't look valid."],urgent:["warn","📞","Get free advice today."],"valid-ish":["warn","🧭","This notice may be valid. You still have time."],advice:["warn","🔎","Let's find out what it is."]}[r.verdict];
-  box.append(h("div",{class:"verdict "+V[0]},h("div",{class:"emoji",text:V[1]}),h("p",{class:"vt",text:V[2]}),always));
-  box.append(h("div",{class:"card"},h("h2",{text:"Talk to someone today"}),h("p",{class:"sub",text:"Shelter gives free, expert advice on notices and evictions."}),
-    h("div",{class:"btns"},h("a",{class:"btn",href:"tel:08088004444",text:"Call Shelter 0808 800 4444"}),h("a",{class:"btn ghost",href:"https://england.shelter.org.uk/get_help",target:"_blank",rel:"noopener",text:"Get help online"}))));
+  box.append(h("div",{class:"verdict "+V[0]},h("div",{class:"emoji",text:V[1]}),h("p",{class:"vt",text:V[2]}),always,
+    h("div",{class:"btns"},h("a",{class:"btn small",href:"tel:08088004444",text:"📞 Call Shelter free"}))));
+  const items=[];
   if(r.verdict==="invalid"){
     const reasons=r.checks.filter(c=>c.status==="fail").map(c=>"• "+(c.lr||c.title).charAt(0).toUpperCase()+(c.lr||c.title).slice(1)+".").join("\n");
     const letter="Dear landlord,\n\nI received your notice"+(parseD(x.served)!=null?" on "+fmt(parseD(x.served)):"")+". I don't believe it is valid, because:\n\n"+reasons+"\n\nI will continue to live in my home and pay my rent as usual. If you want to end my tenancy, it must be done using a valid legal reason, with the correct notice, and through the courts.\n\nKind regards,\n[Your name]";
-    box.append(h("div",{class:"card"},h("h2",{text:"Your reply"}),h("p",{class:"sub",text:"Calm, short, and in writing. Keep a copy."}),draftBlock(()=>letter,"reply-to-notice.txt","Your notice")));
+    items.push(acc("📨","Your reply","Calm, short, in writing",()=>draftBlock(()=>letter,"reply-to-notice.txt","Your notice"),true));
   }
-  box.append(h("div",{class:"card"},h("details",{class:"checksbox",open:true},h("summary",{text:"What we checked"}),checkList(r.checks))));
-  const lc=langCard(()=>[V[2],"You don't have to leave on the date in the notice. Only a court can order you to leave, and only court bailiffs can remove you. Changing the locks or forcing you out without following the legal process could be an illegal eviction.",...r.checks.map(c=>c.title+": "+c.detail),"Shelter gives free advice: 0808 800 4444."].join("\n\n")); if(lc) box.append(lc);
+  items.push(acc("🔍","What we checked",r.checks.length+" check"+(r.checks.length===1?"":"s"),()=>checkList(r.checks),r.verdict!=="invalid"));
+  if(CAP.ai) items.push(acc("🌍","Explain in my language","17 languages, read aloud",()=>langCard(()=>[V[2],"You don't have to leave on the date in the notice. Only a court can order you to leave, and only court bailiffs can remove you. Changing the locks or forcing you out without following the legal process could be an illegal eviction.",...r.checks.map(c=>c.title+": "+c.detail),"Shelter gives free advice: 0808 800 4444."].join("\n\n"))));
+  box.append(accGroup(items));
   box.scrollIntoView({behavior:"smooth",block:"start"});
 }
 $("#evBtn").addEventListener("click",renderEviction);
