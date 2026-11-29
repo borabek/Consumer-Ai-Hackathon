@@ -382,6 +382,32 @@ details.privacy p{margin:6px 0 0;color:var(--muted)}
 .evadd.fromshot{border-color:var(--accent)}
 .picklist label{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
 .flag.info{opacity:.85}
+/* ---- v10 ---- */
+.tl-svg{width:100%;height:auto;display:block;margin:4px 0}
+.tl-axis{stroke:var(--line);stroke-width:4;stroke-linecap:round}
+.tl-zone.ok{fill:var(--green-bg);stroke:var(--green)}
+.tl-zone.bad{fill:var(--red-bg);stroke:var(--red)}
+.tl-dot{stroke:var(--paper);stroke-width:2}
+.tl-dot.muted{fill:var(--muted)}.tl-dot.you{fill:var(--blue)}.tl-dot.calc{fill:var(--amber)}.tl-dot.deadline{fill:var(--ink)}.tl-dot.today{fill:var(--accent)}
+.tl-tick{stroke:var(--line);stroke-width:1.5}
+.tl-lbl{font-size:12px;font-weight:700;fill:var(--ink);font-family:var(--font)}
+.tl-date{font-size:12px;fill:var(--muted);font-family:var(--font)}
+.tl-slider{display:grid;gap:4px;margin-top:6px}
+.tl-slider input{width:100%;accent-color:var(--accent);min-height:32px}
+.tl-line{font-size:15px;font-weight:600;margin:8px 0 0;padding:10px 12px;border-radius:10px}
+.tl-line.ok{background:var(--green-bg);color:var(--ink)}.tl-line.bad{background:var(--red-bg);color:var(--ink)}
+.adviser-frame{width:100%;height:75vh;border:1px solid var(--line);border-radius:12px;background:#fff}
+.qrbox{display:grid;place-items:center;gap:6px}.qrbox svg{width:220px;height:220px;background:#fff;border-radius:8px}
+.demo-sheet{position:relative;font-family:Georgia,"Times New Roman",serif;background:#fff;color:#111;border:1px solid #bbb;border-radius:4px;padding:18px;margin:10px 0;font-size:13px;overflow:hidden}
+.ds-head{border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:6px}.ds-head b{display:block;font-size:20px}.ds-head span{font-size:12px}
+.demo-sheet h4{margin:10px 0 4px;font-size:13px;background:#eee;padding:3px 6px}
+.ds-row{display:grid;grid-template-columns:34px 1fr 1.1fr;gap:8px;padding:4px 0;border-bottom:1px dotted #ccc}
+.ds-n{font-weight:700}.ds-v{font-family:"Courier New",monospace;font-weight:700;min-height:1.2em;border-bottom:1px solid #999}
+.ds-wm{position:absolute;top:44%;left:-10%;width:120%;text-align:center;transform:rotate(-18deg);font:900 30px/1 var(--font);color:rgba(180,35,24,.16);pointer-events:none;letter-spacing:.06em}
+.ds-foot{font-size:10px;color:#a33;margin:10px 0 0;text-align:center}
+#printArea{display:none}
+@media print{body.printing>*:not(#printArea){display:none!important}body.printing #printArea{display:block}body.printing .demo-sheet{page-break-after:always;border:0;font-size:14px;margin:0}body.printing{background:#fff;padding:0}}
+.mr1-out .facts-tbl td{font-size:13px}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -441,7 +467,7 @@ details.privacy p{margin:6px 0 0;color:var(--muted)}
       <ul class="facts">
         <li>Rent can go up <b>only once a year</b>, and not in your first year.</li>
         <li>You must get <b>at least 2 months' notice</b> on an official form, <b>Form 4A</b>.</li>
-        <li>Think it's too high? <b>A tribunal can check it</b>, and it can't make it higher than your landlord asked.</li>
+        <li>Think it's too high? <b>A tribunal can check it</b>, and you won't pay more than your landlord asked.</li>
         <li>You <b>can't be evicted</b> for challenging a rent increase.</li>
       </ul>
     </div>
@@ -457,6 +483,7 @@ details.privacy p{margin:6px 0 0;color:var(--muted)}
     <a class="row-link" href="#message"><span class="ai" aria-hidden="true">💬</span><span><b>Landlord's message</b><small>Bidding, upfront rent, discrimination</small></span><span class="arrow">›</span></a>
     <a class="row-link" href="#radar"><span class="ai" aria-hidden="true">📅</span><span><b>Next rent rise</b><small>The earliest date, with a reminder</small></span><span class="arrow">›</span></a>
     <a class="row-link" href="#pool"><span class="ai" aria-hidden="true">🏠</span><span><b>Real rents</b><small>What people nearby actually pay</small></span><span class="arrow">›</span></a>
+    <a class="row-link" href="#demo"><span class="ai" aria-hidden="true">🖨️</span><span><b>Demo kit</b><small>Printable sample notices and a QR code</small></span><span class="arrow">›</span></a>
     <a class="row-link" href="#help"><span class="ai" aria-hidden="true">📞</span><span><b>Talk to a person</b><small>Shelter and Citizens Advice, free</small></span><span class="arrow">›</span></a>
   </div>
   <div class="card" id="privacyCard">
@@ -663,7 +690,7 @@ details.privacy p{margin:6px 0 0;color:var(--muted)}
   <div class="wstep hidden" data-step="tenancy">
     <h1 class="q">When did you move in?</h1>
     <p class="qsub">The start date of your tenancy. A rough date is fine if you're not sure.</p>
-    <div class="field"><label class="f" for="tenancyStart">Tenancy started</label><input type="date" id="tenancyStart"></div>
+    <div class="field"><label class="f" for="tenancyStart">Tenancy started <span class="prov" data-prov="tenancyStart"></span></label><input type="date" id="tenancyStart"></div>
     <div class="field"><label class="f" for="rentDay">Your rent period starts on</label><select id="rentDay"></select>
       <div class="hint">Usually the same day of the month your tenancy started. A new rent has to start on this day.</div></div>
     <div class="field">
@@ -675,6 +702,7 @@ details.privacy p{margin:6px 0 0;color:var(--muted)}
     </div>
     <div class="hidden" id="lastQ">
       <div class="field"><label class="f" for="lastIncrease">When did the higher rent start?</label><input type="date" id="lastIncrease"></div>
+      <div class="field"><label class="f" for="firstSince2003">Box 4.4 on Form 4A, if filled in (optional)</label><input type="date" id="firstSince2003"><div class="hint">"First rent increase after 11 February 2003". It decides whether the gap is 52 or 53 weeks.</div></div>
       <div class="field"><label class="f">How did it go up?</label>
         <div class="seg col">
           <label><input type="radio" name="lastHow" value="notice"><span>My landlord sent a notice (Form 4 or 4A)</span></label>
@@ -797,6 +825,18 @@ details.privacy p{margin:6px 0 0;color:var(--muted)}
   </div>
 </section>
 
+<!-- ============ ADVISER (shared case, read-only) ============ -->
+<section id="v-adviser" data-view class="hidden">
+  <div class="hero"><p class="eyebrow">Shared case</p><h1>Rent increase: case summary</h1></div>
+  <div id="adviserView"></div>
+</section>
+
+<!-- ============ DEMO KIT ============ -->
+<section id="v-demo" data-view class="hidden">
+  <div class="hero"><p class="eyebrow">For demos and workshops</p><h1>Demo kit</h1><p>Three made-up notices to print and a QR code to open Counter. Each one shows a different part of the check.</p></div>
+  <div id="demoKit"></div>
+</section>
+
 <!-- ============ STATS (demo) ============ -->
 <section id="v-stats" data-view class="hidden">
   <div class="hero"><h1>Counter, live</h1><p>Anonymous counts. Demo checks aren't counted. Savings are what renters told us, not verified.</p></div>
@@ -807,6 +847,7 @@ details.privacy p{margin:6px 0 0;color:var(--muted)}
 <p class="foot">Counter gives general information about the rules for private renters in England. It isn't legal advice.<br>For advice, contact <a href="https://england.shelter.org.uk/get_help" target="_blank" rel="noopener">Shelter</a> or <a href="https://www.citizensadvice.org.uk/housing/" target="_blank" rel="noopener">Citizens Advice</a>. Rules: <a href="https://www.gov.uk/assured-periodic-tenancies-tenants/rent-increases" target="_blank" rel="noopener">GOV.UK</a>.</p>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="printArea" aria-hidden="true"></div>
 
 <script>
 // ENGINE START
@@ -945,13 +986,14 @@ function evaluate(inp){
     else if(inp.raisedBefore!=="yes"&&last==null){ add({id:"yearly",status:"unsure",title:"Has your rent gone up before?",detail:"Rent can go up only once a year.",link:LINKS.increases,uses:["raisedBefore"]}); ask("raisedBefore"); }
     else if(last==null){ add({id:"yearly",status:"unsure",title:"When did your rent last go up?",detail:"Rent can go up only once a year.",link:LINKS.increases,uses:["lastIncrease"]}); ask("lastIncrease"); }
     else if(start!=null){
-      const ny=addDays(last,WEEKS52); calc.yearly={t:ny,how:fmt(last)+" + 52 weeks",link:LINKS.s13};
+      const ap=appropriateDate(last,parseD(inp.firstSince2003)); const ny=ap.t;
+      calc.yearly={t:ny,how:fmt(last)+" + "+ap.weeks+" weeks"+(ap.weeks===53?" (53-week rule, using box 4.4)":""),link:LINKS.s13};
       const how=inp.lastHow||"";
       if(start>=ny){
-        if(per==="week"&&start<addDays(last,WEEKS52+7)) add({id:"yearly",status:"unsure",flag:true,title:"Right on the 52-week line",detail:"Your rent last went up on "+fmt(last)+". For some weekly tenancies the gap is 53 weeks, not 52. Shelter can check this one.",link:LINKS.s13,uses:["lastIncrease","startDate"]});
-        else add({id:"yearly",status:"pass",title:"Not more than once a year",detail:"Your rent last went up on "+fmt(last)+". The next increase can start from "+fmt(ny)+" (52 weeks later).",link:LINKS.increases,uses:["lastIncrease","startDate"]});
+        if(!ap.known&&start<addDays(last,WEEKS52+7)) add({id:"yearly",status:"unsure",flag:true,title:"Right on the 52-week line",detail:"Your rent last went up on "+fmt(last)+". Sometimes the gap has to be 53 weeks, not 52. Box 4.4 on Form 4A (the first increase after 11 February 2003) settles it. Add that date, or ask Shelter.",link:LINKS.s13,uses:["lastIncrease","startDate"]});
+        else add({id:"yearly",status:"pass",title:"Not more than once a year",detail:"Your rent last went up on "+fmt(last)+". The next increase can start from "+fmt(ny)+" ("+ap.weeks+" weeks later).",link:LINKS.increases,uses:["lastIncrease","startDate"]});
       }
-      else if(how==="notice"||how==="tribunal"||how==="clause") add({id:"yearly",validity:true,status:"fail",title:"Second increase within a year",detail:"Rent can go up only once a year. It last went up on "+fmt(last)+", so the next increase can't start before "+fmt(ny)+" (52 weeks later).",reason:"my rent last went up on "+fmt(last)+", and rent can only go up once a year. The next increase cannot take effect before "+fmt(ny),link:LINKS.increases,uses:["lastIncrease","lastHow","startDate"]});
+      else if(how==="notice"||how==="tribunal"||how==="clause") add({id:"yearly",validity:true,status:"fail",title:"Second increase within a year",detail:"Rent can go up only once a year. It last went up on "+fmt(last)+", so the next increase can't start before "+fmt(ny)+" ("+ap.weeks+" weeks later).",reason:"my rent last went up on "+fmt(last)+", and rent can only go up once a year. The next increase cannot take effect before "+fmt(ny),link:LINKS.increases,uses:["lastIncrease","lastHow","startDate"]});
       else if(how==="agreed") add({id:"yearly",status:"unsure",flag:true,title:"Less than a year since you agreed a rise",detail:"Your rent went up on "+fmt(last)+" and this one would start before "+fmt(ny)+". The once-a-year rule counts increases made by notice, tribunal or a rent review clause. If you simply agreed the last one, it may not count. Ask Shelter.",link:LINKS.s13,uses:["lastIncrease","lastHow","startDate"]});
       else { add({id:"yearly",status:"unsure",title:"How did your rent go up last time?",detail:"It went up on "+fmt(last)+", less than 52 weeks before this one would start. Whether that breaks the once-a-year rule depends on how it went up.",link:LINKS.increases,uses:["lastIncrease"]}); ask("lastHow"); }
     }
@@ -1145,6 +1187,107 @@ function restoreText(text,keep,fmtDate){
     out=out.split(tok).join(val); });
   return {text:out,missing};
 }
+
+/* s13(3A)/(3B): normally 52 weeks after the last increase; 53 weeks once the date has drifted
+   more than six days before the anniversary of the first increase after 11 February 2003 (box 4.4). */
+function appropriateDate(last,first2003){
+  const base=addDays(last,WEEKS52);
+  if(first2003==null) return {t:base,weeks:52,known:false};
+  const f=new Date(first2003), b=new Date(base); let best=null;
+  for(let y=b.getUTCFullYear()-1;y<=b.getUTCFullYear()+1;y++){
+    const ld=new Date(Date.UTC(y,f.getUTCMonth()+1,0)).getUTCDate(); const c=Date.UTC(y,f.getUTCMonth(),Math.min(f.getUTCDate(),ld));
+    if(best==null||Math.abs(c-base)<Math.abs(best-base)) best=c; }
+  return daysBetween(base,best)>6?{t:addDays(last,WEEKS52+7),weeks:53,known:true}:{t:base,weeks:52,known:true};
+}
+
+/* Form 4A, section by section. AI only reports what's filled in; these rules decide what's worth a look.
+   Nothing here makes a notice invalid on its own: a tribunal found an unsigned notice valid when the new rent and date were clear. */
+const WIRRAL_DECISION="https://www.gov.uk/residential-property-tribunal-decisions/17-agnes-grove-wallasey-wirral-ch44-1dh-man-slash-00cb-slash-mra-slash-2026-slash-0076";
+const FORM4A_SECTIONS=[
+  ["tenantNames","1.1","Tenant name(s)"],["propertyAddress","1.2","Address of the home"],["landlordName","2.1","Landlord's name"],["landlordAddress","2.2","Landlord's contact address"],
+  ["currentRent","4.1","Current rent and how often"],["tenancyStart","4.2","When the tenancy started"],["newRent","4.5","Proposed new rent and how often"],["startDate","4.6","When the new rent starts"],
+  ["signature","Sign","Signature, name and date"]
+];
+function auditForm4A(sec,inp,doc){
+  if(!sec||typeof sec!=="object") return null;
+  const out=[]; doc=doc||{};
+  for(const [k,num,label] of FORM4A_SECTIONS){
+    const v=sec[k]; const st=v==="filled"?"pass":v==="blank"?"blank":"unclear";
+    let note="", level=st==="pass"?"pass":"info";
+    if(st!=="pass"){
+      if(k==="newRent"||k==="startDate"){ level="flag"; note="This is what the notice is for. If it's really missing or unclear, the notice may not work. Show it to Shelter."; }
+      else if(k==="signature"){ level="info"; note="Not always fatal: a tribunal found an unsigned Form 4A valid because the new rent and start date were clear."; }
+      else if(k==="landlordAddress"){ level="flag"; note="You need the landlord's address for the tribunal form (MR1 section 3). Ask for it in writing."; }
+      else note=st==="blank"?"Left blank.":"Couldn't read it clearly.";
+    }
+    out.push({k,num,label,status:st,level,note,link:k==="signature"&&st!=="pass"?WIRRAL_DECISION:null});
+  }
+  // The form and your answers should agree.
+  const tf=parseD(doc.tenancyStart), ty=parseD(inp&&inp.tenancyStart);
+  if(tf!=null&&ty!=null&&tf!==ty) out.push({k:"mismatch-tenancy",num:"4.2",label:"Tenancy start doesn't match",status:"unclear",level:"flag",note:"The form says "+fmt(tf)+", you said "+fmt(ty)+". The 52-week rule depends on it: check your tenancy agreement."});
+  const cf=Number(doc.currentRent), cy=Number(inp&&inp.currentRent);
+  if(cf>0&&cy>0&&Math.abs(cf-cy)>0.5) out.push({k:"mismatch-rent",num:"4.1",label:"Current rent doesn't match",status:"unclear",level:"flag",note:"The form says "+money(cf)+", you said "+money(cy)+"."});
+  return out;
+}
+
+/* The case on one line: what happened when, and where the deadline sits. */
+function timelinePoints(r,inp){
+  const P=[]; const add=(k,t,label,tone)=>{ if(t!=null) P.push({k,t,label,tone}); };
+  add("written",parseD(inp.noticeDate),"Dated","muted");
+  add("received",parseD(inp.received),"Reached you","you");
+  add("earliest",r.calc&&r.calc.earliest?r.calc.earliest.t:null,"Earliest valid start","calc");
+  add("start",r.start,"New rent starts · deadline","deadline");
+  add("today",parseD(inp.today),"Today","today");
+  return P.sort((a,b)=>a.t-b.t);
+}
+
+/* Recent market rent decisions, read from the published PDFs on GOV.UK (9 to 20 November 2026).
+   A small, recent sample to show what tribunals do: not a statistic. */
+const TRIBUNAL_DECISIONS=[
+  {place:"Muswell Hill, London N10",region:"London",type:"Flat",beds:2,current:2390,asked:2460,set:2300,decided:"2026-11-18",why:"Small second bedroom and the tenant's garden improvements",url:"https://www.gov.uk/residential-property-tribunal-decisions/flat-31a-hillfield-park-muswell-hill-london-n10-3qt-lon-slash-00ap-slash-mra-slash-2026-slash-0381"},
+  {place:"Cordelia Street, London E14",region:"London",type:"Flat",beds:2,current:2253,asked:2340,set:2300,decided:"2026-11-18",why:"Tribunal's knowledge of Tower Hamlets rents",url:"https://www.gov.uk/residential-property-tribunal-decisions/flat-607-celestial-153-cordelia-street-london-e14-6gh-lon-slash-00bg-slash-mra-slash-2026-slash-0369"},
+  {place:"Northolt UB5",region:"London",type:"House",beds:3,current:2000,asked:2400,set:2185,decided:"2026-11-17",why:"5% off for condition",url:"https://www.gov.uk/residential-property-tribunal-decisions/193-the-heights-harrow-northolt-ub5-4bu-lon-slash-00aq-slash-mra-slash-2026-slash-0188"},
+  {place:"Scotts Road, London W12",region:"London",type:"Flat",beds:1,current:1735,asked:1850,set:1805,decided:"2026-11-17",why:"5% off for general condition",url:"https://www.gov.uk/residential-property-tribunal-decisions/29-scotts-road-london-w12-8hp-lon-slash-00an-slash-mra-slash-2026-slash-0201"},
+  {place:"Ilford IG4",region:"London",type:"House",beds:3,current:null,asked:2400,set:2250,decided:"2026-11-16",why:"Tribunal's knowledge of Redbridge rents",url:"https://www.gov.uk/residential-property-tribunal-decisions/12-grangeway-gardens-ilford-middx-ig4-5hn-lon-slash-00bc-slash-mra-slash-2026-slash-0194"},
+  {place:"Greenwich SE2",region:"London",type:"Flat",beds:2,current:1545.78,asked:1650,set:1600,decided:"2026-11-16",why:"Tribunal's knowledge of Greenwich rents",url:"https://www.gov.uk/residential-property-tribunal-decisions/73-viola-avenue-greenwich-london-se2-0tq-lon-slash-00al-slash-mra-slash-2026-slash-0044"},
+  {place:"Hampton TW12",region:"London",type:"Flat",beds:1,current:1595,asked:1650,set:1650,decided:"2026-11-18",why:"Landlord's comparable lettings",url:"https://www.gov.uk/residential-property-tribunal-decisions/flat-4-riverhill-court-181-high-street-hampton-tw12-1nl-lon-slash-00bd-slash-mra-slash-2026-slash-0367"},
+  {place:"Hemel Hempstead HP2",region:"East of England",type:"House",beds:3,current:1900,asked:2090,set:1975,decided:"2026-11-11",why:"Nearby lettings at about £1,950",url:"https://www.gov.uk/residential-property-tribunal-decisions/214-windmill-road-hemel-hempstead-hp2-4bu-cam-slash-26uc-slash-mra-slash-2026-slash-0074"},
+  {place:"Sale M33",region:"North West",type:"Flat",beds:2,current:1500,asked:1700,set:1600,decided:"2026-11-18",why:"Comparables put it at the upper end of the local range",url:"https://www.gov.uk/residential-property-tribunal-decisions/flat-6-46-moss-lane-sale-m33-5ar-man-slash-00bu-slash-mra-slash-2026-slash-0136"},
+  {place:"Worsley M28",region:"North West",type:"House",beds:3,current:1275,asked:1440,set:1435,decided:"2026-11-09",why:"Landlord's comparables: near-identical homes recently let",url:"https://www.gov.uk/residential-property-tribunal-decisions/22-quarrymans-view-worsley-manchester-m28-0lb-man-slash-00br-slash-mra-slash-2026-slash-0135"},
+  {place:"Leicester LE1",region:"East Midlands",type:"Flat",beds:1,current:695,asked:730,set:730,decided:"2026-11-20",why:"Comparables and local knowledge; no evidence of hardship given",url:"https://www.gov.uk/residential-property-tribunal-decisions/flat-4-54-highcross-street-leicester-le1-4nn-bir-slash-00fn-slash-mra-slash-2026-slash-0070"},
+  {place:"Nottingham NG5",region:"East Midlands",type:"House",beds:2,current:1155,asked:1190,set:1190,decided:"2026-11-20",why:"Landlord's recent comparables beat the tenant's older ones",url:"https://www.gov.uk/residential-property-tribunal-decisions/53-laura-avenue-nottingham-ng5-5wy-bir-slash-37uh-slash-mra-slash-2026-slash-0069"},
+  {place:"Shrewsbury SY1",region:"West Midlands",type:"House",beds:3,current:null,asked:1100,set:1100,decided:"2026-11-20",why:"Little weight on the tenant's online estimate",url:"https://www.gov.uk/residential-property-tribunal-decisions/55-albert-road-shrewsbury-shropshire-sy1-4jd-bir-slash-00gg-slash-mra-slash-2026-slash-0077"},
+  {place:"Redcar TS10",region:"North East",type:"House",beds:2,current:800,asked:880,set:880,decided:"2026-11-18",why:"Landlord's agreed rents on the same development",url:"https://www.gov.uk/residential-property-tribunal-decisions/7-cowslip-drive-redcar-teeside-ts10-5bf-man-slash-00ee-slash-mra-slash-2026-slash-0122"},
+  {place:"Rotherham S62",region:"Yorkshire and The Humber",type:"House",beds:3,current:550,asked:750,set:750,decided:"2026-11-09",why:"Market rent was above what the landlord asked",url:"https://www.gov.uk/residential-property-tribunal-decisions/23-middle-avenue-rawmarsh-rotherham-s62-7ax-man-slash-00cf-slash-mra-slash-2026-slash-0170"},
+  {place:"Weston-super-Mare BS23",region:"South West",type:"Flat",beds:2,current:1050,asked:1150,set:1150,decided:"2026-11-18",why:"Repairs didn't much affect value; comparables supported it",url:"https://www.gov.uk/residential-property-tribunal-decisions/flat-2-47-boulevard-weston-super-mare-bs23-1pg-hav-slash-00hc-slash-mra-slash-2026-slash-0087"}
+];
+function decisionsSummary(list){
+  const below=list.filter(d=>d.set<d.asked), same=list.filter(d=>d.set>=d.asked);
+  const cuts=below.map(d=>(d.asked-d.set)/d.asked*100);
+  return {n:list.length,below:below.length,same:same.length,avgCut:cuts.length?cuts.reduce((a,b)=>a+b,0)/cuts.length:0,maxCut:cuts.length?Math.max(...cuts):0};
+}
+/* ONS Price Index of Private Rents, published 18 November 2026 (12 months to October 2026). Only figures ONS states in text. */
+const RENT_STATS={source:"ONS Price Index of Private Rents",published:"18 November 2026",period:"12 months to October 2026",url:"https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/privaterentandhousepricesuk/november2026",
+  england:4.0, regions:{"North West":5.6,"South West":3.3}, avgRent:{England:1472,London:2350,"North East":793}};
+function rentContext(pct,region){
+  if(pct==null) return null;
+  const reg=region&&RENT_STATS.regions[region]!=null?region:null; const base=reg?RENT_STATS.regions[reg]:RENT_STATS.england;
+  return {pct,base,area:reg||"England",times:base>0?pct/base:null,avg:region&&RENT_STATS.avgRent[region]?RENT_STATS.avgRent[region]:null};
+}
+
+/* What did the landlord say back? Patterns only suggest; the renter confirms. */
+function classifyReply(text){
+  const t=String(text||""); const kinds=[];
+  const amt=(t.match(/£\s?([\d,]+(?:\.\d{1,2})?)/g)||[]).map(x=>Number(x.replace(/[£,\s]/g,""))).filter(n=>n>50&&n<20000);
+  const has=re=>re.test(t);
+  if(has(/\b(withdraw|withdrawn|cancel(l?ed)?|won['’]?t (go ahead|proceed)|not (go ahead|proceed)|keep (the|your) rent (at|the same)|drop(ped)? the (increase|rise))\b/i)) kinds.push("withdraw");
+  if(has(/\b(new|fresh|another|corrected|revised) (notice|form 4a)\b|\b(re-?serve|serve (a|another) (new )?notice)\b/i)) kinds.push("newnotice");
+  if(amt.length&&has(/\b(offer|meet you|compromise|reduce|instead|settle|agree to|happy with|accept)\b/i)) kinds.push("offer");
+  if(has(/\b(notice is (valid|correct|legal)|you (must|have to|will need to) pay|is payable|legally (entitled|valid)|will (take|come into) effect|standing order)\b/i)) kinds.push("insist");
+  if(has(/\b(evict|eviction|section\s*8|possession|arrears|end (your|the) tenancy|find somewhere else|look elsewhere)\b/i)) kinds.push("threat");
+  if(!kinds.length) kinds.push("unclear");
+  return {kinds,amount:kinds.includes("offer")?amt[amt.length-1]:null};
+}
 // ENGINE END
 
 /* ================= APP ================= */
@@ -1162,6 +1305,8 @@ function h(tag,attrs,...kids){
   for(const k of kids.flat()){ if(k==null||k===false) continue; el.append(k instanceof Node?k:document.createTextNode(String(k))); }
   return el;
 }
+// Optional parts are written as cond?node:null. Native replaceChildren/append would print "null", so skip empties.
+(()=>{ for(const m of ["replaceChildren","append"]){ const o=Element.prototype[m]; Element.prototype[m]=function(...k){ return o.apply(this,k.filter(x=>x!=null&&x!==false)); }; } })();
 function safeLink(url,text){ return (typeof url==="string"&&url.startsWith("https://"))? h("a",{href:url,target:"_blank",rel:"noopener",text}) : document.createTextNode(text); }
 function todayISO(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("on"),2600);}
@@ -1260,13 +1405,16 @@ function icsFile(title,dateT,desc){
 /* ---------- Router ---------- */
 function route(){
   const r=(location.hash||"#home").slice(1).split("?")[0];
-  const name=["home","more","help","ask","letters","evict","notice","message","radar","pool","stats"].includes(r)?r:"home";
+  const adv=r.startsWith("adviser=")?r.slice(8):null;
+  const name=adv?"adviser":["home","more","help","ask","letters","evict","notice","message","radar","pool","stats","demo"].includes(r)?r:"home";
   $$("[data-view]").forEach(v=>{ const show=v.id==="v-"+name; const was=!v.classList.contains("hidden"); v.classList.toggle("hidden",!show);
     if(show&&!was){ v.classList.remove("entering"); void v.offsetWidth; v.classList.add("entering"); } });
   const navKey={home:"home",notice:"notice",ask:"ask",letters:"letters"}[name]||"more";
   $$("#tabs a").forEach(a=>{ if(a.dataset.r===navKey) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
   if(name==="letters"){ const lc=$("#letterChoices"); if(lc&&!$("#letterCard")) lc.classList.remove("hidden"); }
   if(name==="radar") prefillRadar();
+  if(name==="adviser") renderAdviser(adv);
+  if(name==="demo") renderDemoKit();
   if(name==="home"&&typeof renderHomeCase==="function") renderHomeCase();
   if(name==="ask"&&typeof initAsk==="function") initAsk();
   if(name==="letters"&&typeof renderRepairLog==="function"){ renderRepairLog(); }
@@ -1309,7 +1457,7 @@ function radio(name){const el=$('input[name="'+name+'"]:checked');return el?el.v
 function setRadio(name,val){$$('input[name="'+name+'"]').forEach(i=>i.checked=(i.value===val));}
 
 /* Where each fact came from: "doc" (read from the document), "sample", "you" (typed or changed by you). */
-const PROV_FIELDS={formType:"formType",currentRent:"#currentRent",proposedRent:"#proposedRent",period:"#period",startDate:"#startDate",noticeDate:"#noticeDate",landlord:"#landlord",address:"#address"};
+const PROV_FIELDS={tenancyStart:"#tenancyStart",formType:"formType",currentRent:"#currentRent",proposedRent:"#proposedRent",period:"#period",startDate:"#startDate",noticeDate:"#noticeDate",landlord:"#landlord",address:"#address"};
 let prov={}, provQuotes={}, demoRun=false;
 function setProv(k,v){ prov[k]=v; paintProv(); }
 function paintProv(){
@@ -1335,7 +1483,7 @@ function readForm(){
   return {formType:radio("formType")||curForm,currentRent:$("#currentRent").value,proposedRent:$("#proposedRent").value,period:$("#period").value,
     startDate:$("#startDate").value,noticeDate:$("#noticeDate").value,landlord:$("#landlord").value.trim(),address:$("#address").value.trim(),
     received:$("#received").value,method:radio("method"),emailAllowed:radio("emailAllowed"),tenancyStart:$("#tenancyStart").value,rentDay:$("#rentDay").value,
-    raisedBefore:raised,lastIncrease:raised==="yes"?$("#lastIncrease").value:"",lastHow:raised==="yes"?(radio("lastHow")||""):"",neverIncreased:raised==="no",scope:radio("scope")||(curScope||null),today:todayISO()};
+    raisedBefore:raised,lastIncrease:raised==="yes"?$("#lastIncrease").value:"",lastHow:raised==="yes"?(radio("lastHow")||""):"",firstSince2003:raised==="yes"?$("#firstSince2003").value:"",neverIncreased:raised==="no",scope:radio("scope")||(curScope||null),today:todayISO()};
 }
 let curScope=null, curForm=null; // answers given on the result screen ("stillunsure", "unreadable")
 function fillNotice(x,source){
@@ -1351,6 +1499,10 @@ function fillNotice(x,source){
   if(parseD(x.noticeDate)!=null) put("noticeDate","#noticeDate",x.noticeDate);
   if(typeof x.landlordName==="string"&&x.landlordName.trim()) put("landlord","#landlord",x.landlordName.slice(0,120));
   if(typeof x.propertyAddress==="string"&&x.propertyAddress.trim()) put("address","#address",x.propertyAddress.slice(0,200));
+  if(parseD(x.tenancyStart)!=null){ $("#tenancyStart").value=x.tenancyStart; prov.tenancyStart=src; }
+  if(parseD(x.lastIncrease)!=null){ setRadio("raisedBefore","yes"); $("#lastQ").classList.remove("hidden"); $("#lastIncrease").value=x.lastIncrease; prov.lastIncrease=src; }
+  if(parseD(x.firstSince2003)!=null){ $("#firstSince2003").value=x.firstSince2003; }
+  docAudit=x.sections&&typeof x.sections==="object"?x.sections:docAudit; docRead={tenancyStart:parseD(x.tenancyStart)!=null?x.tenancyStart:null,currentRent:x.currentRent};
   provQuotes={}; if(x.quotes&&typeof x.quotes==="object") for(const [k,v] of Object.entries(x.quotes)) if(typeof v==="string"&&v.trim()) provQuotes[k==="landlordName"?"landlord":k==="propertyAddress"?"address":k]=v.slice(0,80);
   paintProv(); writtenHint();
 }
@@ -1398,8 +1550,9 @@ async function filePayload(file){
   try{ return await shrinkImage(file); }catch(e){ return file; }
 }
 
-const SAMPLE={formType:"4A",landlordName:"Harbour Lane Lettings Ltd (sample)",propertyAddress:"Flat 3, 12 Sample Road, London E8 1ZZ",noticeDate:"2026-10-20",currentRent:1650,proposedRent:1950,period:"month",startDate:"2027-01-01",
-  quotes:{formType:"Form 4A",currentRent:"£1,650 per month",proposedRent:"£1,950 per month",startDate:"1 January 2027",noticeDate:"20 October 2026",landlordName:"Harbour Lane Lettings Ltd (sample)",propertyAddress:"Flat 3, 12 Sample Road, London E8 1ZZ"}};
+const SAMPLE={formType:"4A",landlordName:"Harbour Lane Lettings Ltd (sample)",propertyAddress:"Flat 3, 12 Sample Road, London E8 1ZZ",noticeDate:"2026-10-20",currentRent:1650,proposedRent:1950,period:"month",startDate:"2027-01-01",tenancyStart:"2025-03-01",
+  sections:{tenantNames:"filled",propertyAddress:"filled",landlordName:"filled",landlordAddress:"filled",currentRent:"filled",tenancyStart:"filled",newRent:"filled",startDate:"filled",signature:"filled"},
+  quotes:{formType:"Form 4A",currentRent:"£1,650 per month",proposedRent:"£1,950 per month",startDate:"1 January 2027",noticeDate:"20 October 2026",tenancyStart:"1 March 2025",landlordName:"Harbour Lane Lettings Ltd (sample)",propertyAddress:"Flat 3, 12 Sample Road, London E8 1ZZ"}};
 const SAMPLE2={...SAMPLE,noticeDate:"2026-11-20",startDate:"2027-02-01",quotes:{...SAMPLE.quotes,startDate:"1 February 2027",noticeDate:"20 November 2026"}};
 function samplePaper(x){
   x=x||(sampleSecond?SAMPLE2:SAMPLE);
@@ -1408,6 +1561,7 @@ function samplePaper(x){
     h("div",{class:"s",text:"Landlord's notice proposing a new rent under an assured periodic tenancy (Housing Act 1988, section 13(2))"}),
     h("div",{class:"k",text:"To the tenant(s) of"}),h("div",{class:"v",text:x.propertyAddress}),
     h("div",{class:"k",text:"From the landlord"}),h("div",{class:"v",text:x.landlordName}),
+    h("div",{class:"k",text:"4.2 The tenancy started on"}),h("div",{class:"v",text:x.quotes.tenancyStart}),
     h("div",{class:"k",text:"Current rent"}),h("div",{class:"v",text:x.quotes.currentRent}),
     h("div",{class:"k",text:"Proposed new rent"}),h("div",{class:"v",text:x.quotes.proposedRent}),
     h("div",{class:"k",text:"Starting on"}),h("div",{class:"v",text:x.quotes.startDate}),
@@ -1427,7 +1581,7 @@ function sampleCanvasBlob(){
 let sampleMode=false, sampleSecond=false;
 function loadSampleAnswers(){
   // Everything the letter can't say, except the date it reached the tenant: Counter asks for that.
-  $("#tenancyStart").value="2025-03-01"; setRadio("raisedBefore","no"); $("#lastQ").classList.add("hidden");
+  setRadio("raisedBefore","no"); $("#lastQ").classList.add("hidden");
   setRadio("method","post"); $("#emailQ").classList.add("hidden"); setRadio("scope","yes"); curScope=null;
   $("#received").value="";
 }
@@ -1456,7 +1610,7 @@ $("#editAnswers").addEventListener("click",()=>{ renderDocView(); showStep("deta
 function resetNotice(){
   $("#noticeForm").reset(); rentDayOptions(); $("#emailQ").classList.add("hidden"); $("#lastQ").classList.add("hidden");
   $("#preview").replaceChildren(); $("#preview").style.display="none"; $("#readStatus").textContent=""; $("#readStatus2").textContent=""; $("#sampleAiRow").classList.add("hidden");
-  $("#demoBar").style.display="none"; sampleMode=false; sampleSecond=false; demoRun=false; curScope=null; prov={}; provQuotes={}; paintProv(); writtenHint(); setDoc(null);
+  $("#demoBar").style.display="none"; sampleMode=false; sampleSecond=false; demoRun=false; curScope=null; curForm=null; prov={}; provQuotes={}; docAudit=null; docRead={}; paintProv(); writtenHint(); setDoc(null); $("#firstSince2003").value="";
   $("#results").replaceChildren(); lastResult=null; lastInput=null;
 }
 $("#startOver").addEventListener("click",()=>{ resetNotice(); pendingLink=null; showStep("photo"); });
@@ -1464,8 +1618,9 @@ $("#startOver").addEventListener("click",()=>{ resetNotice(); pendingLink=null; 
 const EXTRACT_PROMPT=`You are reading a document (photo or PDF) a landlord or letting agent gave a tenant in England about a rent increase.
 Extract only what is clearly visible. Do not guess. Use null for anything you cannot read.
 Return ONLY a JSON object, no other text:
-{"formType":"4A"|"4"|"letter"|"unknown","landlordName":string|null,"propertyAddress":string|null,"noticeDate":"YYYY-MM-DD"|null,"currentRent":number|null,"proposedRent":number|null,"period":"month"|"week"|null,"startDate":"YYYY-MM-DD"|null,"quotes":{"formType":string|null,"currentRent":string|null,"proposedRent":string|null,"startDate":string|null,"noticeDate":string|null},"confidence":"high"|"medium"|"low","notes":string}
-Rules: formType is "4A" only if the document says Form 4A; "4" if it says Form 4 (without A); "letter" for a letter, email, text or any other format. UK dates are day/month/year: 1/1/2027 is 1 January 2027. Rents are numbers without the £ sign. "period" is null unless the document says per month, monthly, per week or weekly. "quotes" holds the exact words as printed for each value you filled (max 60 characters each). "notes" is one short sentence about anything unclear.`;
+{"formType":"4A"|"4"|"letter"|"unknown","landlordName":string|null,"propertyAddress":string|null,"noticeDate":"YYYY-MM-DD"|null,"currentRent":number|null,"proposedRent":number|null,"period":"month"|"week"|null,"startDate":"YYYY-MM-DD"|null,"tenancyStart":"YYYY-MM-DD"|null,"lastIncrease":"YYYY-MM-DD"|null,"firstSince2003":"YYYY-MM-DD"|null,"quotes":{"formType":string|null,"currentRent":string|null,"proposedRent":string|null,"startDate":string|null,"noticeDate":string|null,"tenancyStart":string|null},"sections":{"tenantNames":S,"propertyAddress":S,"landlordName":S,"landlordAddress":S,"currentRent":S,"tenancyStart":S,"newRent":S,"startDate":S,"signature":S},"confidence":"high"|"medium"|"low","notes":string}
+where S is "filled"|"blank"|"unreadable" (only meaningful for Form 4A; use null for "sections" if it isn't Form 4A).
+Rules: formType is "4A" only if the document says Form 4A; "4" if it says Form 4 (without A); "letter" for a letter, email, text or any other format. UK dates are day/month/year: 1/1/2027 is 1 January 2027. Rents are numbers without the £ sign. "period" is null unless the document says per month, monthly, per week or weekly. On Form 4A: tenancyStart is box 4.2, lastIncrease is box 4.3, firstSince2003 is box 4.4 (null if blank). "quotes" holds the exact words as printed for each value you filled (max 60 characters each). "notes" is one short sentence about anything unclear.`;
 async function readNoticeImage(blob,label){
   const st=$("#readStatus");
   if(!CAP.ai||!CAP.aiImages){ st.className="status"; st.textContent="Reading documents isn't switched on here, so let's type it in. Your document stays on screen."; setTimeout(()=>{renderDocView(true);showStep("details");},900); return; }
@@ -1505,9 +1660,9 @@ function runCheck(opts){
   if(!inp.startDate&&inp.formType!=="letter"&&inp.formType){ showStep("details"); stepError("#detailsStatus","Add the date the new rent starts."); return; }
   const r=evaluate(inp); lastResult=r; lastInput=inp;
   const link=saveCase(inp,r);
-  renderResults(r,inp,link);
-  showStep("result");
-  if(!demoRun&&!opts.restoring){ logEvent("check"); if(r.verdict==="invalid") logEvent("invalid"); }
+  const y=window.scrollY; renderResults(r,inp,link);
+  if(opts.keepScroll){ showStep("result",true); window.scrollTo(0,y); } else showStep("result");
+  if(!demoRun&&!opts.restoring&&!opts.quiet){ logEvent("check"); if(r.verdict==="invalid") logEvent("invalid"); }
   store.set("tenancy",{tenancyStart:inp.tenancyStart,lastIncrease:inp.lastIncrease,neverIncreased:inp.neverIncreased,rent:toMonthly(Number(inp.currentRent)||0,inp.period)||null});
 }
 
@@ -1597,7 +1752,7 @@ function plainSummaryTR(r,inp){
   } else if(r.verdict==="challenge"){
     L.push("Ev sahibiniz kiranızı "+d(r.start)+" tarihinden itibaren "+cur+" yerine "+prop+" yapmak istiyor"+(r.yearly?" (yılda "+money(Math.round(r.yearly))+" fazla)":"")+". Yapabildiğimiz kontrollerde bir sorun bulmadık.");
     L.push("Bu, tutarın adil olduğu anlamına gelmez. "+d(r.start)+" tarihinden önce kira mahkemesine (First-tier Tribunal) başvurarak piyasa kirasını belirletebilirsiniz. Kalan gün: "+r.daysLeft+". "+fee);
-    L.push("Ev sahibinizle pazarlık etmek bu süreyi durdurmaz. Mahkeme kirayı ev sahibinizin istediğinden yüksek belirleyemez ve başvurduğunuz için tahliye edilemezsiniz. Karar çıkana kadar "+cur+" ödemeye devam edin.");
+    L.push("Ev sahibinizle pazarlık etmek bu süreyi durdurmaz. Mahkeme ne karar verirse versin, ev sahibinizin istediğinden fazlasını ödemezsiniz ve başvurduğunuz için tahliye edilemezsiniz. Karar çıkana kadar "+cur+" ödemeye devam edin.");
   } else if(r.verdict==="check"){
     L.push("Bazı noktalar net değil:"); r.checks.filter(c=>c.status==="unsure"&&c.flag).forEach(c=>L.push("- "+(TR_FLAG[c.id]||c.title)));
     if(r.reasons.length){ L.push("Bu kurallar sizi kapsıyorsa bildirimde şu sorunlar var:"); r.checks.filter(c=>c.status==="fail"&&c.validity).forEach(c=>L.push("- "+(TR_FAIL[c.id]?TR_FAIL[c.id](r,inp,d):c.title))); }
@@ -1627,7 +1782,7 @@ function plainSummary(r,inp){
   } else if(r.verdict==="challenge"){
     L.push("Your landlord wants to raise your rent from "+cur+" to "+prop+" from "+fmt(r.start)+". We found no problem in the checks we could complete.");
     L.push("That doesn't make the amount fair. You can ask a tribunal to decide the market rent. You must apply before "+fmt(r.start)+" ("+r.daysLeft+" days left)."+(r.oldRules?" There is no fee for your notice.":" It costs £47, and you may get help with the fee."));
-    L.push("Talking to your landlord doesn't pause this deadline. The tribunal cannot make your rent higher than "+prop+". You cannot be evicted for asking. Until the tribunal decides, keep paying "+cur+".");
+    L.push("Talking to your landlord doesn't pause this deadline. You won't have to pay more than "+prop+", whatever the tribunal decides. You cannot be evicted for asking. Until the tribunal decides, keep paying "+cur+".");
   } else if(r.verdict==="check"){
     L.push("Some things here aren't clear:"); r.checks.filter(c=>c.status==="unsure"&&c.flag).forEach(c=>L.push("- "+c.title+": "+c.detail));
     L.push("Talk to Shelter (0808 800 4444, free) before you decide what to pay."+(r.start&&r.daysLeft>0?" Deadline: "+fmt(r.start)+".":""));
@@ -1693,7 +1848,7 @@ function deadlineCard(r,inp){
     challenge:"That's the day the new rent would start. After it, the tribunal can't look at the amount. Talking to your landlord doesn't pause this, so apply in time even if you're still collecting evidence.",
     check:"That's the day the new rent would start. Talking to your landlord doesn't pause this.",
     needinfo:"If the notice turns out to be valid, this is your deadline to ask a tribunal about the amount.",
-    invalid:"The notice looks invalid, so you may not need to. But if your landlord says it's valid and you want the amount checked, this is still the deadline. To challenge only whether the notice is valid, the tribunal uses the paper MR1 form."
+    invalid:"The notice looks invalid, so you may not need to. But if your landlord says it's valid, this is still the deadline. One MR1 application can challenge both the amount and whether the notice is valid (question 1.1, first option)."
   }[r.verdict];
   const remind=()=>{ const t=parseD(todayISO()); const rm=addDays(r.start,-7); saveFile("counter-rent-deadline.ics",icsFile("Apply to the rent tribunal (Form MR1) before "+fmt(r.start),rm>t?rm:t,"Your new rent would start "+fmt(r.start)+". To challenge it, apply before then: "+LINKS.tribunal),"text/calendar"); if(!demoRun) logEvent("ics"); };
   return h("div",{class:"deadline",id:"deadline"},
@@ -1751,15 +1906,19 @@ function renderResults(r,inp,link){
   if(link&&link.prev) box.append(compareCard(link.prev,{inp,r}));
   if(r.monthlyExtra!=null&&r.verdict!=="out") box.append(h("p",{class:"moneyline"},"Your landlord is asking for ",h("b",{text:money(Math.round(r.monthlyExtra*100)/100)+" more a "+r.per}),". That's ",h("b",{text:money(Math.round(r.yearly))+" more a year"})," ("+(r.pct>=0?"+":"")+r.pct.toFixed(1)+"%)."));
   const dl=deadlineCard(r,inp); if(dl) box.append(dl);
+  const tl=timelineCard(r,inp); if(tl) box.append(tl);
   if(r.verdict!=="out"&&r.verdict!=="late") box.append(glance(r));
   if(todo) box.append(h("ol",{class:"todo plain"},todo.map(t=>h("li",null,h("span",{text:t})))));
   const items=[];
   if(r.verdict==="invalid") items.push(acc("📨","Your reply to the landlord","Ready to copy and send",()=>replyCard(r,inp),true));
+  if(docAudit&&inp.formType==="4A"){ const fl=(auditForm4A(docAudit,inp,docRead)||[]).filter(x=>x.level==="flag").length; items.push(acc("🧾","Form 4A, section by section",fl?fl+" point"+(fl===1?"":"s")+" worth a look":"Every section filled in",()=>auditCard(r,inp))); }
+  if(r.pct!=null&&["invalid","challenge","check","needinfo"].includes(r.verdict)) items.push(acc("📈","How your increase compares","Area average (ONS) and recent tribunal decisions",()=>contextCard(r,inp)));
   if(r.verdict==="challenge"||r.verdict==="check"){
     items.push(acc("🤝","Option: ask for a lower rent","A letter to your landlord. Doesn't pause the deadline",()=>challengeCard(r,inp)));
     items.push(acc("📊","Your evidence","Rents of similar homes, with how strong each is",()=>evidenceCard(r,inp)));
-    items.push(acc("📝","Tribunal form answers","Ready to copy into Form MR1",()=>mr1Card(r,inp)));
   }
+  if(r.verdict==="challenge"||r.verdict==="check"||r.verdict==="invalid") items.push(acc("📝","Tribunal form (MR1)","Question by question, ready to copy",()=>mr1Card(r,inp)));
+  if(["invalid","challenge","check"].includes(r.verdict)) items.push(acc("💬","Did your landlord reply?","Paste it: Counter says what it means and what's next",()=>replyCheckCard(r,inp)));
   items.push(acc("🧾","How Counter knows","What the document says, what you told us, what Counter worked out",()=>howWeKnow(r,inp),r.verdict==="needinfo"));
   if(r.verdict!=="out") items.push(acc("📄","One-page case summary","To print, keep or show an adviser",()=>summaryCard(r,inp)));
   if(r.verdict!=="needinfo"){ const lc=()=>langCard(()=>plainSummary(r,inp),{tr:()=>plainSummaryTR(r,inp),letter:r.verdict==="invalid"?()=>invalidLetter(r,inp):r.verdict==="challenge"?()=>negotiateLetter(r,inp,evidenceStats(evidence)):null,letterGloss:()=>letterGlossTR(r,inp)});
@@ -1775,14 +1934,14 @@ function renderResults(r,inp,link){
 }
 
 /* ---------- How Counter knows ---------- */
-function provLabel(k){
-  const p=prov[k];
+function provLabel(k,P){
+  const p=(P||prov)[k];
   if(p==="doc") return "📄 Read from your document. You checked it.";
   if(p==="edited") return "✎ You changed what Counter read.";
   if(p==="sample") return "🧪 From the sample notice.";
   return "👤 You typed this.";
 }
-function factRows(r,inp){
+function factRows(r,inp){ // uses the current case's provenance
   const D=t=>t?fmt(parseD(t)):null;
   const doc=[["formType","Form",inp.formType?formName(inp.formType).replace(/^an? /,""):null],["currentRent","Rent now",Number(inp.currentRent)>0?money(Number(inp.currentRent))+" a "+r.per:null],["proposedRent","New rent",Number(inp.proposedRent)>0?money(Number(inp.proposedRent))+" a "+r.per:null],
     ["startDate","New rent starts",D(inp.startDate)],["noticeDate","Date written on it",D(inp.noticeDate)]];
@@ -1819,12 +1978,15 @@ function checkList(checks){
 
 /* ---------- One-page case summary ---------- */
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);}
-function caseSummaryHTML(r,inp){
+function caseSummaryHTML(r,inp,ctx){
+  const cc=currentCase();
+  ctx=ctx||{prov,quotes:provQuotes,evidence,notices:cc?cc.notices:[],events:cc&&cc.events||[],audit:docAudit,read:docRead};
+  const P=ctx.prov||{}; const pl=k=>provLabel(k,P); const EV=ctx.evidence||[];
   const F=factRows(r,inp); const MISSING='<span class="miss">NOT FILLED IN</span>';
   const vt={invalid:"The notice doesn't seem to follow the rules (based on the facts below).",challenge:"No problem found in the checks Counter could complete. The amount can still be challenged.",check:"Some points need a closer look before deciding what to pay.",needinfo:"Not finished: some facts are still missing (marked below).",late:"The deadline to challenge has passed.",out:"Counter's rules don't cover this tenancy."}[r.verdict];
   const sym={pass:"✓",fail:"✕",unsure:"?",info:"i"};
-  const c=currentCase(); const notices=c&&c.notices||[];
-  const evs=evidence.map(e=>"<tr><td>"+esc(evDesc(e))+"</td><td>"+esc(evType(e.type).label)+"</td><td class=n>"+esc(money(e.rent))+"/month</td></tr>").join("");
+  const notices=ctx.notices||[]; const events=ctx.events||[]; const audit=auditForm4A(ctx.audit,inp,ctx.read)||[];
+  const evs=EV.map(e=>"<tr><td>"+esc(evDesc(e))+"</td><td>"+esc(evType(e.type).label)+"</td><td class=n>"+esc(money(e.rent))+"/month</td></tr>").join("");
   const tr=(l,v,src)=>"<tr><td>"+esc(l)+(src?"<div class=s>"+esc(src)+"</div>":"")+"</td><td class=n>"+(v?esc(v):MISSING)+"</td></tr>";
   return `<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rent increase: case summary</title>
 <style>body{font:14px/1.45 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1c1a15;max-width:760px;margin:24px auto;padding:0 18px}h1{font-size:22px;margin:0}h2{font-size:15px;margin:18px 0 6px;border-bottom:2px solid #1c1a15;padding-bottom:3px}
@@ -1833,12 +1995,14 @@ table{width:100%;border-collapse:collapse}td{padding:5px 6px 5px 0;border-top:1p
 <button onclick="print()" style="float:right">Print / save as PDF</button>
 <h1>Rent increase: case summary</h1><p class="sub">${esc(inp.address||"Address not filled in")} · prepared ${esc(fmt(parseD(todayISO())))}</p>
 <div class="v">${esc(vt)}</div>
-<h2>Key dates</h2><table>${tr("Date written on the notice",F.doc[4][2],F.doc[4][2]?provLabel("noticeDate"):"")}${tr("Day it reached the tenant",F.you[0][1],"Tenant's answer")}${tr("New rent would start",F.doc[3][2],F.doc[3][2]?provLabel("startDate"):"")}${r.calc.earliest?tr("Earliest valid start",fmt(r.calc.earliest.t),"Worked out: "+r.calc.earliest.how):""}${r.start?tr("Deadline to apply to the tribunal","Before "+fmt(r.start),"The day the new rent would start"):tr("Deadline to apply to the tribunal",null)}</table>
+<h2>Key dates</h2><table>${tr("Date written on the notice",F.doc[4][2],F.doc[4][2]?pl("noticeDate"):"")}${tr("Day it reached the tenant",F.you[0][1],"Tenant's answer")}${tr("New rent would start",F.doc[3][2],F.doc[3][2]?pl("startDate"):"")}${r.calc.earliest?tr("Earliest valid start",fmt(r.calc.earliest.t),"Worked out: "+r.calc.earliest.how):""}${r.start?tr("Deadline to apply to the tribunal","Before "+fmt(r.start),"The day the new rent would start"):tr("Deadline to apply to the tribunal",null)}</table>
 <h2>Rent</h2><table>${tr("Current rent",F.doc[1][2])}${tr("Proposed rent",F.doc[2][2])}${r.yearly!=null?tr("Difference",money(Math.round(r.monthlyExtra*100)/100)+" a "+r.per+" · "+money(Math.round(r.yearly))+" a year"):""}</table>
 <h2>Findings</h2><ul>${r.checks.map(c=>"<li><b>"+sym[c.status]+" "+esc(c.title)+".</b> "+esc(c.detail)+"</li>").join("")}</ul>
 ${r.questions.length?"<h2>Still missing</h2><ul>"+r.questions.map(q=>"<li class=miss>"+esc(QUESTIONS[q]?QUESTIONS[q].q:q)+"</li>").join("")+"</ul>":""}
 <h2>Other facts</h2><table>${F.you.slice(1).map(([l,v])=>tr(l,v)).join("")}${tr("Landlord or agent",inp.landlord)}${tr("Form",F.doc[0][2])}</table>
 <h2>Evidence chosen by the tenant</h2>${evs?"<table>"+evs+"</table>":'<p class="miss">No evidence added yet.</p>'}
+${audit.length?"<h2>Form 4A, section by section (read by AI)</h2><ul>"+audit.filter(a=>a.status!=="pass"||a.level==="flag").map(a=>"<li><b>"+esc(a.num+" "+a.label)+":</b> "+esc(a.note||a.status)+"</li>").join("")+(audit.every(a=>a.status==="pass")?"<li>Every section filled in.</li>":"")+"</ul>":""}
+${events.length?"<h2>Landlord's replies</h2><ul>"+events.map(e=>"<li><b>"+esc(fmt(parseD(e.t)))+":</b> "+esc((e.kinds||[]).join(", "))+(e.amount?" ("+esc(money(e.amount))+")":"")+". \u201c"+esc(e.text)+"\u201d</li>").join("")+"</ul>":""}
 ${notices.length>1?"<h2>Notices in this case</h2><ul>"+notices.map(n=>"<li>"+esc(formName(n.inp.formType))+(n.inp.noticeDate?", dated "+esc(fmt(parseD(n.inp.noticeDate))):"")+", new rent "+esc(money(Number(n.inp.proposedRent)))+(n.inp.startDate?" from "+esc(fmt(parseD(n.inp.startDate))):"")+"</li>").join("")+"</ul>":""}
 <h2>Official sources</h2><ul><li>Rent increases: ${LINKS.increases}</li><li>Challenge at the tribunal (Form MR1): ${LINKS.tribunal}</li><li>Housing Act 1988, section 13: ${LINKS.s13}</li><li>Free advice: Shelter 0808 800 4444, Citizens Advice</li></ul>
 <p class="foot">Prepared with Counter from the tenant's own answers and document. General information, not legal advice. Check every fact against the original documents.</p></body></html>`;
@@ -1851,7 +2015,11 @@ function summaryCard(r,inp){
     h("div",{class:"btns"},
       h("button",{class:"btn small",type:"button",text:"Open to print or save as PDF",onclick:()=>{ const u=URL.createObjectURL(make()); const w=window.open(u,"_blank"); if(!w) saveFile(name,caseSummaryHTML(r,inp),"text/html"); setTimeout(()=>URL.revokeObjectURL(u),60000); }}),
       h("button",{class:"btn ghost small",type:"button",text:"⬇️ Download",onclick:()=>saveFile(name,caseSummaryHTML(r,inp),"text/html")}),
-      share?h("button",{class:"btn ghost small",type:"button",text:"📤 Share",onclick:()=>navigator.share({files:[new File([make()],name,{type:"text/html"})],title:"Rent increase: case summary"}).catch(()=>{})}):null));
+      share?h("button",{class:"btn ghost small",type:"button",text:"📤 Share",onclick:()=>navigator.share({files:[new File([make()],name,{type:"text/html"})],title:"Rent increase: case summary"}).catch(()=>{})}):null),
+    h("h3",{text:"Send it to an adviser"}),
+    h("p",{class:"sub",text:"A link that opens this case, read-only, on the adviser's phone or computer. The details travel inside the link itself: nothing is stored on a server. Anyone with the link can read it, so send it only to someone you trust."}),
+    h("div",{class:"btns"},h("button",{class:"btn ghost small",type:"button",text:"🔗 Copy adviser link",onclick:()=>{ copyText(adviserLink(inp)); if(!demoRun) logEvent("letter",{k:"adviser"}); }}),
+      h("a",{class:"btn ghost small",href:"mailto:?subject="+encodeURIComponent("My rent increase case")+"&body="+encodeURIComponent("Hi, could you look at my rent increase? My case summary: "),onclick:e=>{ e.currentTarget.href="mailto:?subject="+encodeURIComponent("My rent increase case")+"&body="+encodeURIComponent("Hi, could you look at my rent increase? My case summary:\n"+adviserLink(inp)); },text:"✉️ Email it"})));
 }
 
 /* ---------- Letters ---------- */
@@ -1910,7 +2078,7 @@ function challengeCard(r,inp){
   return h("div",{class:"card"},h("h2",{text:"Option: ask for a lower rent"}),
     h("p",{class:"sub",text:"You can try to agree a lower rent with your landlord. This runs alongside the tribunal route: it doesn't pause the deadline above."}),
     h("div",{id:"negWrap"},draftBlock(()=>negotiateLetter(lastResult||r,lastInput||inp,evidenceStats(evidence)),"letter-to-landlord.txt","Proposed rent increase")),
-    h("p",{class:"note",text:"Add evidence below and the suggested rent in this letter updates. The tribunal decides the market rent for your home and can't set it higher than your landlord asked. Your landlord can't evict you for applying."}));
+    h("p",{class:"note",text:"Add evidence below and the suggested rent in this letter updates. The tribunal decides the market rent for your home. You won't have to pay more than your landlord asked. Your landlord can't evict you for applying."}));
 }
 
 /* ---------- Evidence ---------- */
@@ -1990,55 +2158,250 @@ function evidenceCard(r,inp){
 }
 function refreshNeg(){ if(mr1Build) mr1Build(); const w=$("#negWrap"); if(w&&lastResult&&(lastResult.verdict==="challenge"||lastResult.verdict==="check")) w.replaceChildren(draftBlock(()=>negotiateLetter(lastResult,lastInput,evidenceStats(evidence)),"letter-to-landlord.txt","Proposed rent increase")); }
 
-/* ---------- MR1 answers ---------- */
+/* ================= v10: timeline, Form 4A check, context, replies, adviser link, demo kit ================= */
+
+/* ---------- Interactive timeline: drag the day it reached you ---------- */
+function timelineCard(r,inp){
+  if(!r.start||!parseD(inp.received)||inp.formType==="letter") return null;
+  const W=640,H=150,PAD=28;
+  const rec0=parseD(inp.received), lo0=Math.min(parseD(inp.noticeDate)??rec0, rec0, addDays(r.start,-120)), hi0=Math.max(r.start,addDays(rec0,70));
+  const svgNS="http://www.w3.org/2000/svg";
+  const svg=document.createElementNS(svgNS,"svg"); svg.setAttribute("viewBox","0 0 "+W+" "+H); svg.setAttribute("class","tl-svg"); svg.setAttribute("role","img");
+  const line=h("p",{class:"tl-line","aria-live":"polite"});
+  const slider=h("input",{type:"range",min:String(lo0/864e5),max:String(r.start/864e5),step:"1",value:String(rec0/864e5),"aria-label":"Day the notice reached you"});
+  const draw=(recT,commit)=>{
+    const ii={...inp,received:iso(recT)}; const rr=evaluate(ii);
+    const lo=Math.min(lo0,recT), hi=Math.max(hi0,rr.calc.earliest?rr.calc.earliest.t:hi0);
+    const x=t=>PAD+(t-lo)/(hi-lo)*(W-2*PAD);
+    const pts=timelinePoints(rr,ii); const bad=rr.calc.earliest&&rr.calc.earliest.t>r.start;
+    const el=(n,a,txt)=>{ const e=document.createElementNS(svgNS,n); for(const k in a) e.setAttribute(k,a[k]); if(txt!=null) e.textContent=txt; svg.append(e); return e; };
+    svg.replaceChildren();
+    el("line",{x1:PAD,x2:W-PAD,y1:75,y2:75,class:"tl-axis"});
+    if(rr.calc.earliest){ el("rect",{x:x(recT),y:63,width:Math.max(2,x(rr.calc.earliest.t)-x(recT)),height:24,rx:6,class:bad?"tl-zone bad":"tl-zone ok"}); }
+    pts.forEach((p,i)=>{ const up=i%2===0; const cx=x(p.t);
+      el("circle",{cx,cy:75,r:p.k==="start"?8:6,class:"tl-dot "+p.tone});
+      el("line",{x1:cx,x2:cx,y1:up?66:84,y2:up?44:106,class:"tl-tick"});
+      el("text",{x:cx,y:up?26:124,"text-anchor":cx<90?"start":cx>W-90?"end":"middle",class:"tl-lbl"},p.label);
+      el("text",{x:cx,y:up?40:140,"text-anchor":cx<90?"start":cx>W-90?"end":"middle",class:"tl-date"},new Date(p.t).toLocaleDateString("en-GB",{timeZone:"UTC",day:"numeric",month:"short"})); });
+    svg.setAttribute("aria-label","Timeline: "+pts.map(p=>p.label+" "+fmt(p.t)).join(", "));
+    const short=rr.calc.earliest?daysBetween(r.start,rr.calc.earliest.t):0;
+    line.className="tl-line "+(bad?"bad":"ok");
+    line.textContent="If it reached you on "+fmt(recT)+": "+(bad?"not enough notice. The new rent couldn't start before "+fmt(rr.calc.earliest.t)+", "+short+" day"+(short===1?"":"s")+" after the date on the notice.":"enough notice. The 2 months run out on "+fmt(rr.calc.earliest.t)+", before the new rent starts.");
+    if(commit){ $("#received").value=iso(recT); runCheck({quiet:true,keepScroll:true}); }
+  };
+  slider.addEventListener("input",()=>draw(Number(slider.value)*864e5,false));
+  slider.addEventListener("change",()=>draw(Number(slider.value)*864e5,true));
+  draw(rec0,false);
+  return h("div",{class:"card tl-card",id:"timeline"},h("h2",{text:"🗓️ Your dates on one line"}),
+    h("p",{class:"sub",text:"The notice can't tell Counter when it reached you, and that day decides a lot. Drag to see how it changes the answer."}),
+    svg,h("label",{class:"tl-slider"},h("span",{class:"hint",text:"Day it reached you"}),slider),line);
+}
+
+/* ---------- Form 4A, section by section (AI reads, rules decide) ---------- */
+let docAudit=null, docRead={};
+function auditCard(r,inp){
+  const a=auditForm4A(docAudit,inp,docRead); if(!a) return null;
+  const sym={pass:"✓",blank:"–",unclear:"?"};
+  const flags=a.filter(x=>x.level==="flag");
+  return h("div",null,
+    h("p",{class:"sub",text:"Counter's AI looked for each part of the official form. It only reports what's filled in; the rules below decide what's worth a look. Nothing here makes the notice invalid on its own."}),
+    h("ul",{class:"checks"},a.map(x=>h("li",null,h("span",{class:"ic "+(x.status==="pass"?"pass":x.level==="flag"?"unsure":"info"),text:sym[x.status]||"?"}),
+      h("div",null,h("div",{class:"ct",text:x.num+" · "+x.label}),x.note?h("div",{class:"cd",text:x.note}):h("div",{class:"cd",text:"Filled in."}),x.link?h("div",{class:"cl"},safeLink(x.link,"The tribunal decision")):null)))),
+    h("div",{class:"btns"},h("button",{class:"btn ghost small",type:"button",text:"📄 Compare with my document",onclick:showDocOverlay})),
+    flags.length?h("p",{class:"note",text:flags.length+" point"+(flags.length===1?"":"s")+" worth a look. Show them to Shelter or Citizens Advice if you're unsure."}):null);
+}
+
+/* ---------- How your increase compares: ONS + recent tribunal decisions ---------- */
+async function regionFor(address){
+  const m=String(address||"").toUpperCase().match(/\b([A-Z]{1,2}\d[A-Z\d]?)\s*(\d[A-Z]{2})\b/); if(!m) return null;
+  const pc=m[1]+m[2]; const cache=store.get("region:"+pc); if(cache) return cache;
+  try{ const r=await fetch("https://api.postcodes.io/postcodes/"+encodeURIComponent(pc)); if(!r.ok) return null; const j=await r.json();
+    const reg=j&&j.result&&j.result.country==="England"?j.result.region:null; if(reg) store.set("region:"+pc,reg); return reg; }catch(e){ return null; }
+}
+function contextCard(r,inp){
+  const box=h("div"); const dec=TRIBUNAL_DECISIONS; const S=decisionsSummary(dec);
+  const draw=region=>{
+    const c=rentContext(r.pct,region);
+    const mine=region?dec.filter(d=>d.region===region):[]; const rest=dec.filter(d=>!mine.includes(d));
+    const row=d=>h("div",{class:"pe"},h("span",null,h("b",{text:d.place}),h("div",{class:"hint",text:d.type+", "+d.beds+" bed · "+d.why})),
+      h("span",{class:"num",style:"text-align:right"},money(d.asked)+" → ",h("b",{text:money(d.set)}),h("div",{class:"hint"},d.set<d.asked?"−"+((d.asked-d.set)/d.asked*100).toFixed(1)+"% · ":"same · ",safeLink(d.url,"decision"))));
+    box.replaceChildren(
+      c?h("div",{class:"kpi"},h("div",null,h("b",{text:(c.pct>=0?"+":"")+c.pct.toFixed(1)+"%"}),h("span",{text:"what your landlord asks"})),
+        h("div",null,h("b",{text:"+"+c.base.toFixed(1)+"%"}),h("span",{text:"average rise in "+c.area+", "+RENT_STATS.period+" (ONS)"}))):null,
+      c&&c.times&&c.times>1.2?h("p",{class:"sub",text:"Your increase is about "+c.times.toFixed(1)+"× the average"+(c.area==="England"?" across England":" in "+c.area)+"."+(c.avg?" The average rent there is "+money(c.avg)+" a month.":"")}):null,
+      h("p",{class:"note"},"Context, not evidence: the tribunal looks at rents for homes like yours, not averages. Source: ",safeLink(RENT_STATS.url,RENT_STATS.source+", published "+RENT_STATS.published),"."),
+      h("h3",{text:"What tribunals decided recently"}),
+      h("p",{class:"sub",text:"In "+S.n+" market rent decisions published 9 to 20 November 2026, the tribunal set the rent below the landlord's ask in "+S.below+" (by "+S.avgCut.toFixed(1)+"% on average, up to "+S.maxCut.toFixed(1)+"%) and at the ask in "+S.same+". A small sample, not a prediction."}),
+      h("p",{class:"sub",text:"Where tenants paid less, the reasons were the home's condition and better comparables. Where landlords got their figure, they brought agreed rents for near-identical homes. Counter's evidence builder is set up for exactly that."}),
+      mine.length?h("div",null,h("p",{class:"eyebrow",text:"Near you: "+region}),h("div",{class:"pool-list"},mine.map(row))):null,
+      h("details",{class:"explain",open:mine.length?null:true},h("summary",{text:(mine.length?"Other areas":"All "+S.n+" decisions")}),h("div",{class:"pool-list"},rest.map(row))),
+      h("div",{class:"btns"},h("a",{class:"btn ghost small",href:"https://www.gov.uk/residential-property-tribunal-decisions?tribunal_decision_category%5B%5D=rents",target:"_blank",rel:"noopener",text:"Search all decisions (GOV.UK)"})));
+  };
+  draw(null); regionFor(inp.address).then(reg=>{ if(reg) draw(reg); });
+  return box;
+}
+
+/* ---------- Your landlord replied ---------- */
+function replyCheckCard(r,inp){
+  const ta=h("textarea",{placeholder:"Paste what your landlord or agent said",style:"min-height:90px",maxlength:"3000"}); const out=h("div");
+  const dl=r.start&&r.daysLeft>0?"Your deadline is still "+fmt(r.start)+": apply to the tribunal before then unless you've agreed a rent in writing.":"";
+  const STEPS={
+    withdraw:["They seem to be dropping the increase.",["Ask them to confirm it in writing, with the rent you'll keep paying.","Then tell Counter how it went on the home screen, so rent radar knows."]],
+    offer:["They seem to offer a different rent.",[null,"If you accept, agree it in writing. That settles it.","If you don't, you can still apply to the tribunal. "+dl].filter(Boolean)],
+    insist:["They say the notice stands and you must pay.",["You don't have to agree just because they say so. Check the points Counter found.","The tribunal form (MR1, question 1.1, first option) lets you challenge the amount and whether the notice is valid in one application.",dl].filter(Boolean)],
+    newnotice:["They say a new notice is coming.",["When it arrives, check it here: Counter adds it to this case and shows what changed.","Keep your evidence: it still counts."]],
+    threat:["This sounds like pressure or a threat.",["You can't be evicted for challenging a rent increase. Keep a copy of this message.","Call Shelter free on 0808 800 4444. Check the message with Counter's message checker too."]],
+    unclear:["Counter can't tell what they mean.",["Ask them to confirm in writing what they're proposing: the rent and the date.",dl].filter(Boolean)]
+  };
+  const go=()=>{
+    const t=ta.value.trim(); if(!t){ out.replaceChildren(h("p",{class:"status err",text:"Paste the reply first."})); return; }
+    const c=classifyReply(t);
+    if(c.amount&&STEPS.offer) STEPS.offer[1][0]="Their figure: "+money(c.amount)+" a "+r.per+(Number(inp.proposedRent)>0?" (they first asked "+money(Number(inp.proposedRent))+", you pay "+money(Number(inp.currentRent))+" now)":"")+".";
+    const cs=currentCase(); if(cs){ cs.events=(cs.events||[]).concat([{t:todayISO(),kinds:c.kinds,amount:c.amount,text:t.slice(0,400)}]).slice(-20); saveCases(); }
+    out.replaceChildren(...c.kinds.map(k=>h("div",{class:"flag "+(k==="threat"?"fail":"unsure")},h("div",{class:"ct",text:STEPS[k][0]}),h("ol",{class:"todo"},STEPS[k][1].filter(Boolean).map(s=>h("li",null,h("span",{text:s})))))),
+      c.kinds.includes("threat")?h("div",{class:"btns"},h("button",{class:"btn ghost small",type:"button",text:"Check it with the message checker",onclick:()=>{$("#msgText").value=t;go2("#message",()=>runMsg());}})):null,
+      c.kinds.includes("newnotice")?h("div",{class:"btns"},h("button",{class:"btn small",type:"button",text:"Check the new notice",onclick:()=>{resetNotice();pendingLink="same";showStep("photo");}})):null,
+      h("p",{class:"hint",text:"Saved to your case with today's date. Counter matched words in the message; read it again yourself before you act."}));
+  };
+  return h("div",null,h("p",{class:"sub",text:"Paste it here. Counter says what it seems to mean, what to do next, and keeps a dated note in your case."}),ta,
+    h("div",{class:"btns"},h("button",{class:"btn small",type:"button",text:"What does it mean?",onclick:go})),out);
+}
+function go2(hash,after){ if(location.hash===hash){ after&&after(); return; } location.hash=hash; setTimeout(()=>after&&after(),80); }
+
+/* ---------- MR1, question by question ---------- */
 let mr1Build=null;
 function mr1Card(r,inp){
-  const issues=["Damp or mould","Heating or hot water problems","Single glazing or draughts","Repairs not done","Unfurnished","No outside space","Old kitchen or bathroom","Noise or shared problems"];
-  const type=h("select",null,["Flat","House","Room in a shared house","Studio"].map(x=>h("option",{text:x})));
+  const issues=["Damp or mould","Heating or hot water problems","Single glazing or draughts","Repairs not done","No outside space","Old kitchen or bathroom","Noise or shared problems"];
+  const type=h("select",null,["Flat","Room(s)","Terraced house","Semi-detached house","Detached house","Other"].map(x=>h("option",{text:x})));
+  const floor=h("select",null,["Ground","First floor","Second floor","Basement","Other"].map(x=>h("option",{text:x})));
   const beds=h("select",null,["Studio","1","2","3","4","5+"].map(x=>h("option",{text:x})));
   const hb=store.get("homeBeds"); if(hb!=null) beds.value=hb===0?"Studio":String(hb);
-  const furn=h("select",null,["Unfurnished","Part furnished","Furnished"].map(x=>h("option",{text:x})));
+  const furn=h("textarea",{placeholder:"Furniture and appliances the landlord provides (7.1), e.g. fridge, washing machine, bed",style:"min-height:60px"});
   const checks=issues.map(x=>h("label",null,h("input",{type:"checkbox",value:x}),x));
-  const repairs=h("textarea",{placeholder:"Repairs your landlord hasn't done, with dates you reported them",style:"min-height:80px"});
-  const improve=h("textarea",{placeholder:"Anything you improved at your own cost",style:"min-height:70px"});
-  const out=h("pre",{class:"draft"});
+  const repairs=h("textarea",{placeholder:"Repairs the landlord hasn't done, with dates you reported them (11.1)",style:"min-height:70px"});
+  const improve=h("textarea",{placeholder:"Anything you improved at your own cost (10.1)",style:"min-height:60px"});
+  const hardship=h("textarea",{placeholder:"Optional: how the increase would cause you hardship (15.1). You'll need evidence.",style:"min-height:60px"});
+  const out=h("div",{class:"mr1-out"});
   const build=()=>{
-    const s=evidenceStats(evidence);
-    const lines=["ANSWERS FOR FORM MR1 (prepared with Counter: check each one before you submit)","",
-      "Property: "+(inp.address||"[address]"),"Landlord: "+(inp.landlord||"[landlord name and address from the notice]"),
-      "Tenancy started: "+(parseD(inp.tenancyStart)?fmt(parseD(inp.tenancyStart)):"[date]"),
-      "Notice: "+(inp.formType==="4A"?"Form 4A":inp.formType==="4"?"Form 4":"[form]")+(inp.noticeDate?", dated "+fmt(parseD(inp.noticeDate)):"")+(inp.received?", received "+fmt(parseD(inp.received)):""),
-      "Current rent: "+money(Number(inp.currentRent))+" a "+r.per,"Proposed rent: "+money(Number(inp.proposedRent))+" a "+r.per+(r.start?", from "+fmt(r.start):""),"",
-      "About the home: "+type.value+", "+(beds.value==="Studio"?"studio":beds.value+" bedroom"+(beds.value==="1"?"":"s"))+", "+furn.value.toLowerCase()];
-    const ch=checks.map(l=>l.firstChild).filter(i=>i.checked).map(i=>i.value);
-    if(ch.length) lines.push("Condition: "+ch.join("; "));
-    if(repairs.value.trim()) lines.push("Repairs not done: "+repairs.value.trim());
-    const rl=(store.get("repairs")||[]).filter(x=>!x.fixed);
-    if(rl.length) lines.push("Repairs reported in writing and not fixed: "+rl.map(x=>x.issue+(x.where?" ("+x.where+")":"")+", reported "+fmt(parseD(x.reported))).join("; "));
-    if(improve.value.trim()) lines.push("Improvements I made (should not raise the rent): "+improve.value.trim());
-    lines.push("","Evidence of rents for similar homes:");
-    if(!evidence.length) lines.push("[add evidence above]");
-    const groups=[["strong","Agreed rents, with paperwork:"],["medium","Tribunal decisions and advert asking prices:"],["unverified","Unverified (told to me, or shared anonymously):"],["weak","Weaker comparisons:"]];
-    groups.forEach(([st,label])=>{ const g=evidence.filter(e=>evType(e.type).strength===st); if(!g.length) return; lines.push(label);
-      g.forEach(e=>lines.push("• "+evDesc(e)+": "+money(Math.round(e.rent))+" a month"+(e.period==="week"?" ("+money(e.amount)+" a week)":"")+" ("+evType(e.type).label.toLowerCase()+")"+(e.link&&e.link.startsWith("https://")?" "+e.link:""))); });
-    if(s.median) lines.push("","The middle rent of these comparable homes is "+money(Math.round(s.median))+" a month, compared with the proposed "+money(Math.round(toMonthly(Number(inp.proposedRent),inp.period)))+".");
-    lines.push("","Apply before "+(r.start?fmt(r.start):"[the date the new rent starts]")+": "+LINKS.tribunal);
-    out.textContent=lines.join("\n");
+    const s=evidenceStats(evidence); const ch=checks.map(l=>l.firstChild).filter(i=>i.checked).map(i=>i.value);
+    const rl=(store.get("repairs")||[]).filter(x=>!x.fixed).map(x=>x.issue+(x.where?" ("+x.where+")":"")+", reported in writing "+fmt(parseD(x.reported)));
+    const invalidPts=r.checks.filter(c=>(c.status==="fail"&&c.validity)||(c.status==="unsure"&&c.flag)).map(c=>c.title+": "+c.detail);
+    const evTxt=evidence.map(e=>evDesc(e)+": "+money(Math.round(e.rent))+" a month ("+evType(e.type).label.toLowerCase()+")"+(e.link&&e.link.startsWith("https://")?" "+e.link:"")).join("\n");
+    const rooms=beds.value==="Studio"?"Studio (one main room), kitchen, bathroom":beds.value+" bedroom"+(beds.value==="1"?"":"s")+", living room, kitchen, bathroom";
+    const rows=[
+      ["1.1","Type of appeal",invalidPts.length?"Challenging the proposed rent increase in the section 13 notice, including its legal validity":"Challenging the proposed rent increase in the section 13 notice","This one option covers both the amount and whether the notice is valid."],
+      ["1.2","Type of tenancy","Assured tenancy, including assured shorthold tenancy ("+(inp.formType==="4"?"Form 4":"Form 4A")+" served)"],
+      ["1.3","When was the notice served?",inp.received?(r.served&&r.served.before?"Before 1 May 2026":"On or after 1 May 2026")+" (it reached me on "+fmt(parseD(inp.received))+")":null],
+      ["2.3","Your address",inp.address||null],
+      ["3.1–3.2","Landlord's name and address",inp.landlord?inp.landlord+(docAudit&&docAudit.landlordAddress!=="filled"?" (address: copy from the notice, section 2.2)":" (address: copy from the notice, section 2.2)"):null],
+      ["4.1","Copy of the notice attached?","Yes","Attach all pages."],
+      ["4.2","Do you agree the notice is valid?",invalidPts.length?"No. "+invalidPts.join(" "):"Yes",invalidPts.length?"Attach any evidence, e.g. the envelope or email showing when it arrived.":null],
+      ["5.1","Current rent",Number(inp.currentRent)>0?money(Number(inp.currentRent))+" per "+r.per:null],
+      ["5.4","When did the tenancy begin?",parseD(inp.tenancyStart)!=null?fmt(parseD(inp.tenancyStart)):null],
+      ["6.1–6.2","Type of home",type.value+(type.value==="Flat"||type.value==="Room(s)"?", "+floor.value.toLowerCase():"")],
+      ["6.3","Rooms",rooms],
+      ["6.6–6.7","Photos","Outside photo plus a photo and rough size of each room","Photos are shared with the landlord: keep personal things out of shot."],
+      ["7.1","Furniture and appliances",furn.value.trim()||"None"],
+      ["9.1","Indoor features",ch.length?"Problems: "+ch.join("; "):null],
+      ["10.1","Improvements you made",improve.value.trim()||"No"],
+      ["11.1","Repairs (landlord's responsibility)",[repairs.value.trim(),...rl].filter(Boolean).join("; ")||null],
+      ["12.1","What should the open market rent be?",s.median?money(Math.round(s.median))+" per month":null,s.median?"The middle of your "+s.n+" comparable homes.":"Add evidence to work this out."],
+      ["12.2","Evidence",evTxt||null,"Agreed rents for near-identical homes count most."],
+      ["13.1–14.1","Inspection and hearing","Yes, I agree to a decision without an inspection or hearing","Say No and explain if photos can't show a problem."],
+      ["15.1","Hardship",hardship.value.trim()||"No"],
+      ["16","Fee",r.oldRules?"No fee: notice served before 1 May 2026":"£47, or Help with Fees (reference number or form EX160)"],
+      ["Send","Where","Online: search “Market rent determination” on GOV.UK. Or email marketrents@justice.gov.uk","Before "+(r.start?fmt(r.start):"the new rent starts")+". Send the landlord a copy of the form and attachments too."]
+    ];
+    out.replaceChildren(h("table",{class:"facts-tbl"},h("tbody",null,rows.map(([n,l,v,note])=>h("tr",null,
+      h("td",null,h("b",{text:n+" "}),l,note?h("div",{class:"src",text:note}):null),
+      h("td",{class:"v",style:"text-align:left;font-weight:600"},v?v:h("span",{class:"src",text:"Not filled in yet"}),v?h("div",null,h("button",{class:"btn ghost small",type:"button",style:"min-height:32px;padding:4px 10px;margin-top:4px",text:"Copy",onclick:()=>copyText(v)})):null))))));
+    out._text=["ANSWERS FOR FORM MR1 (prepared with Counter: check each one before you submit)",""].concat(rows.map(([n,l,v])=>n+" "+l+": "+(v||"[not filled in]"))).join("\n");
   };
-  [type,beds,furn,repairs,improve,...checks.map(l=>l.firstChild)].forEach(el=>el.addEventListener("input",build));
-  build();
-  const card=h("div",{class:"card"},h("h2",{text:"Answers for the tribunal form (MR1)"}),
-    h("p",{class:"sub",text:"Fill in a few details. Counter puts your answers in one place, ready to copy into the official form."}),
-    h("div",{class:"row"},h("div",{class:"field"},h("label",{class:"f",text:"Type of home"}),type),h("div",{class:"field"},h("label",{class:"f",text:"Bedrooms"}),beds)),
-    h("div",{class:"field"},h("label",{class:"f",text:"Furnished?"}),furn),
+  [type,floor,beds,furn,repairs,improve,hardship,...checks.map(l=>l.firstChild)].forEach(el=>el.addEventListener("input",build));
+  build(); mr1Build=build;
+  return h("div",{class:"card"},h("h2",{text:"The tribunal form (MR1), question by question"}),
+    h("p",{class:"sub",text:"Each answer is numbered like the official form. Copy them one by one into the online service or the paper form."}),
+    h("div",{class:"row"},h("div",{class:"field"},h("label",{class:"f",text:"Type of home (6.1)"}),type),h("div",{class:"field"},h("label",{class:"f",text:"Floor (6.2)"}),floor)),
+    h("div",{class:"field"},h("label",{class:"f",text:"Bedrooms (6.3)"}),beds),
+    h("div",{class:"field"},furn),
     h("div",{class:"field"},h("label",{class:"f",text:"Anything that makes it worth less?"}),h("div",{class:"checkgrid"},checks)),
-    h("div",{class:"field"},repairs),h("div",{class:"field"},improve),
-    h("details",{open:true},h("summary",{text:"Your answers"}),out),
-    h("div",{class:"btns"},h("button",{class:"btn small",type:"button",text:"Copy answers",onclick:()=>{build();copyText(out.textContent);}}),
-      h("button",{class:"btn ghost small",type:"button",text:"Download",onclick:()=>{build();saveFile("mr1-answers.txt",out.textContent,"text/plain");}}),
-      h("a",{class:"btn ghost small",href:LINKS.tribunal,target:"_blank",rel:"noopener",text:"Open official form"})));
-  mr1Build=build;
-  return card;
+    h("div",{class:"field"},repairs),h("div",{class:"field"},improve),h("div",{class:"field"},hardship),
+    out,
+    h("div",{class:"btns"},h("button",{class:"btn small",type:"button",text:"Copy all answers",onclick:()=>{build();copyText(out._text);}}),
+      h("button",{class:"btn ghost small",type:"button",text:"Download",onclick:()=>{build();saveFile("mr1-answers.txt",out._text,"text/plain");}}),
+      h("a",{class:"btn ghost small",href:LINKS.tribunal,target:"_blank",rel:"noopener",text:"Open the official form"})),
+    h("p",{class:"note",text:"After you apply, your landlord has 28 days to respond (form MR2), then you have 14 days to reply (form MR3)."}));
+}
+
+/* ---------- Adviser link: the case travels in the link itself, never via a server ---------- */
+function b64u(str){ return btoa(unescape(encodeURIComponent(str))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
+function unb64u(s){ s=s.replace(/-/g,"+").replace(/_/g,"/"); while(s.length%4) s+="="; return decodeURIComponent(escape(atob(s))); }
+function adviserLink(inp){
+  const c=currentCase();
+  const p={v:1,inp,prov,quotes:provQuotes,ev:evidence.slice(0,20),notices:c?c.notices.slice(-3).map(n=>({inp:n.inp})):[],events:c&&c.events?c.events.slice(-5):[],audit:docAudit,read:docRead};
+  return location.origin+location.pathname+"#adviser="+b64u(JSON.stringify(p));
+}
+function renderAdviser(code){
+  const box=$("#adviserView"); box.replaceChildren();
+  let p=null; try{ p=JSON.parse(unb64u(code)); }catch(e){}
+  if(!p||!p.inp){ box.append(h("div",{class:"card"},h("h2",{text:"This link doesn't work"}),h("p",{class:"sub",text:"Ask the renter to send it again."}))); return; }
+  const inp={...p.inp,today:todayISO()}; const r=evaluate(inp);
+  const html=caseSummaryHTML(r,inp,{prov:p.prov||{},quotes:p.quotes||{},evidence:p.ev||[],notices:p.notices||[],events:p.events||[],audit:p.audit,read:p.read||{}});
+  const fr=h("iframe",{class:"adviser-frame",title:"Case summary",sandbox:"allow-modals"}); fr.srcdoc=html;
+  box.append(h("p",{class:"note",text:"A renter shared this case with you. It's carried inside the link itself: Counter didn't store it on any server. It shows what the renter confirmed, not checked facts."}),fr,
+    h("div",{class:"btns"},h("button",{class:"btn small",type:"button",text:"Download",onclick:()=>saveFile("rent-case-summary.html",html,"text/html")})));
+}
+
+/* ---------- Demo kit: printable sample notices + QR ---------- */
+const DEMO_NOTICES=[
+  {id:"A",title:"A · It depends on the day it arrived",tenant:"Alex Sample",address:"Flat 3, 12 Sample Road, London E8 1ZZ",landlord:"Harbour Lane Lettings Ltd (sample)",laddr:"1 Example Yard, London E1 0ZZ",cur:1650,neu:1950,tenancy:"2025-03-01",last:null,start:"2027-01-01",dated:"2026-10-20",signed:true,
+   story:"Ask the jury: when did it reach the tenant? 20 October: enough notice. 20 November: not enough."},
+  {id:"B",title:"B · Too early in the tenancy",tenant:"Sam Example",address:"14 Test Street, Manchester M1 9ZZ",landlord:"P. Landlord (sample)",laddr:"2 Example Close, Salford M5 0ZZ",cur:1100,neu:1250,tenancy:"2026-06-01",last:null,start:"2027-03-01",dated:"2026-12-01",signed:true,
+   story:"The form itself says the tenancy started 1 June 2026, so the rise can't start before 31 May 2027."},
+  {id:"C",title:"C · Needs a closer look",tenant:"Jo Demo",address:"Flat 9, 3 Placeholder Avenue, Leeds LS1 9ZZ",landlord:"Demo Homes Ltd (sample)",laddr:"",cur:900,neu:990,tenancy:"2024-02-01",last:"2025-02-01",first2003:"2025-02-01",start:"2027-02-15",dated:"2026-11-10",signed:false,
+   story:"Unsigned, no landlord address, and the new rent starts on the 15th when rent is due on the 1st."}
+];
+function demoSheet(d){
+  const D=t=>t?new Date(parseD(t)).toLocaleDateString("en-GB",{timeZone:"UTC",day:"2-digit",month:"2-digit",year:"numeric"}):"";
+  const f=(n,l,v)=>h("div",{class:"ds-row"},h("span",{class:"ds-n",text:n}),h("span",{class:"ds-l",text:l}),h("span",{class:"ds-v",text:v||""}));
+  return h("div",{class:"demo-sheet"},
+    h("div",{class:"ds-head"},h("b",{text:"Form 4A"}),h("span",{text:"Landlord's notice proposing a new rent for assured tenancies in the private rented sector"})),
+    h("div",{class:"ds-wm",text:"SAMPLE · NOT A REAL NOTICE"}),
+    h("h4",{text:"1. The tenant(s) details"}),f("1.1","Name(s) of tenant(s)",d.tenant),f("1.2","Address of premises",d.address),
+    h("h4",{text:"2. Details of the landlord"}),f("2.1","Name",d.landlord),f("2.2","Contact address",d.laddr),
+    h("h4",{text:"4. The rent"}),f("4.1","Current rent","£"+d.cur.toLocaleString("en-GB")+" per month"),f("4.2","The tenancy started on",D(d.tenancy)),f("4.3","The most recent rent increase was on",D(d.last)),f("4.4","First rent increase after 11 February 2003",D(d.first2003)),
+    f("4.5","The landlord is proposing a new rent of","£"+d.neu.toLocaleString("en-GB")+" per month"),f("4.6","The new rent will start on",D(d.start)),
+    h("h4",{text:"Signature"}),f("","Signed",d.signed?"P. Landlord":""),f("","Date",D(d.dated)),
+    h("p",{class:"ds-foot",text:"Demo document for Counter. Not a real notice. Names and addresses are made up."}));
+}
+function loadDemoNotice(d){
+  resetNotice(); sampleMode=true; demoRun=true; pendingLink="new";
+  fillNotice({formType:"4A",landlordName:d.landlord,propertyAddress:d.address,noticeDate:d.dated,currentRent:d.cur,proposedRent:d.neu,period:"month",startDate:d.start},"sample");
+  docAudit={tenantNames:"filled",propertyAddress:"filled",landlordName:"filled",landlordAddress:d.laddr?"filled":"blank",currentRent:"filled",tenancyStart:"filled",newRent:"filled",startDate:"filled",signature:d.signed?"filled":"blank"};
+  docRead={tenancyStart:d.tenancy,currentRent:d.cur};
+  $("#tenancyStart").value=d.tenancy; prov.tenancyStart="sample";
+  if(d.last){ setRadio("raisedBefore","yes"); $("#lastQ").classList.remove("hidden"); $("#lastIncrease").value=d.last; setRadio("lastHow","notice"); prov.lastIncrease="sample"; if(d.first2003){ $("#firstSince2003").value=d.first2003; } } else setRadio("raisedBefore","no");
+  setRadio("method","hand"); setRadio("scope","yes"); $("#received").value=d.id==="A"?"":d.dated;
+  const p=$("#preview"); p.replaceChildren(demoSheet(d)); p.style.display="block"; $("#demoBar").style.display=d.id==="A"?"block":"none";
+  paintProv(); go2("#notice",()=>{ renderDocView(true); showStep("details"); $("#readStatus2").className="status ok"; $("#readStatus2").textContent="Demo notice "+d.id+" loaded as if Counter had read it. Check each answer, then tap Next."; });
+}
+let qrLoaded=null;
+function loadQR(){ if(qrLoaded) return qrLoaded; qrLoaded=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="/vendor/qrcode.js"; s.onload=()=>res(window.qrcode); s.onerror=rej; document.head.append(s); }); return qrLoaded; }
+function renderDemoKit(){
+  const box=$("#demoKit"); if(!box||box.childElementCount) return;
+  const url=location.origin+"/#notice"; const qrBox=h("div",{class:"qrbox"},h("p",{class:"hint",text:"Loading QR…"}));
+  loadQR().then(q=>{ const qr=q(0,"M"); qr.addData(url); qr.make(); qrBox.innerHTML=qr.createSvgTag({cellSize:6,margin:2,scalable:true}); qrBox.append(h("p",{class:"hint",text:url})); }).catch(()=>{ qrBox.replaceChildren(h("p",{class:"hint",text:url})); });
+  box.append(
+    h("div",{class:"card"},h("h2",{text:"Scan to try Counter"}),h("p",{class:"sub",text:"Put this on a slide or a table card. It opens the rent check."}),qrBox),
+    ...DEMO_NOTICES.map(d=>h("div",{class:"card"},h("h2",{text:d.title}),h("p",{class:"sub",text:d.story}),
+      h("div",{class:"btns"},h("button",{class:"btn small",type:"button",text:"Try it in Counter",onclick:()=>loadDemoNotice(d)}),h("button",{class:"btn ghost small",type:"button",text:"🖨️ Print",onclick:()=>printSheets([d])})),
+      h("details",{class:"explain"},h("summary",{text:"Preview"}),demoSheet(d)))),
+    h("div",{class:"btns"},h("button",{class:"btn wide",type:"button",text:"🖨️ Print all three",onclick:()=>printSheets(DEMO_NOTICES)})));
+}
+function printSheets(list){
+  const area=$("#printArea"); area.replaceChildren(...list.map(demoSheet));
+  document.body.classList.add("printing"); const done=()=>{ document.body.classList.remove("printing"); area.replaceChildren(); window.removeEventListener("afterprint",done); };
+  window.addEventListener("afterprint",done); setTimeout(()=>window.print(),50);
 }
 
 /* ---------- Message check ---------- */
@@ -2260,7 +2623,7 @@ const KB=[
   {id:"periodic",k:"fixed term contract end date rolling periodic 12 months tenancy agreement renew",title:"Tenancies are now rolling",text:"Since 1 May 2026, most private tenancies are rolling (periodic) tenancies with no fixed end date. Fixed terms are banned for new and most existing tenancies.",src:"hub"},
   {id:"leave",k:"move out leave end tenancy give notice how much notice quit",title:"Moving out",text:"You can end your tenancy at any time by giving 2 months' written notice, unless your landlord agrees in writing to less. The notice usually has to end on your rent day or the day before.",src:"hub"},
   {id:"sell",k:"selling sell sale landlord moving in family move in 4 months four months",title:"If your landlord wants to sell or move in",text:"A landlord who wants to sell, or move in themselves or a close family member, must give at least 4 months' notice. They can't use these reasons in the first 12 months of a tenancy.",src:"poss"},
-  {id:"increase",k:"rent increase put up rent raise rent form 4a how often once a year notice",title:"Rent increases",text:"Rent can only go up once a year, never in the first year, using Form 4A with at least 2 months' notice. You can challenge it at the First-tier Tribunal before the new rent starts. The fee is £47. The tribunal can't set the rent higher than your landlord asked for, and you can't be evicted for applying.",src:"inc"},
+  {id:"increase",k:"rent increase put up rent raise rent form 4a how often once a year notice",title:"Rent increases",text:"Rent can only go up once a year, never in the first year, using Form 4A with at least 2 months' notice. You can challenge it at the First-tier Tribunal before the new rent starts. The fee is £47. You won't have to pay more than your landlord asked for, and you can't be evicted for applying.",src:"inc"},
   {id:"bidding",k:"bidding offer above asking price best offer bid war",title:"Bidding wars are banned",text:"Adverts must show the asking rent. Landlords and agents can't ask for, encourage or accept offers above it.",src:"hub"},
   {id:"advance",k:"rent in advance upfront months up front pay before move in",title:"Rent in advance",text:"Everyone must sign the tenancy agreement before any rent is paid. A landlord can't ask for more than 1 month's rent between signing and the start of the tenancy, and can't demand rent before it is due. Guarantors are still allowed.",src:"hub"},
   {id:"discrim",k:"benefits dss universal credit children kids family refuse discriminate",title:"Benefits and children",text:"Landlords and agents can't refuse you, or make it harder for you to rent, because you have children or get benefits.",src:"hub"},
@@ -2343,17 +2706,17 @@ function loadCases(){
 let CASES=loadCases();
 function saveCases(){ store.set("cases",CASES); }
 function currentCase(){ return CASES.list.find(c=>c.id===CASES.active)||null; }
-function newCase(inp,r){ const id="c"+Date.now(); CASES.list.unshift({id,created:todayISO(),notices:[{inp,verdict:r.verdict,savedAt:todayISO()}],outcome:null}); CASES.list=CASES.list.slice(0,10); CASES.active=id; }
+function newCase(inp,r){ const id="c"+Date.now(); CASES.list.unshift({id,created:todayISO(),notices:[{inp,verdict:r.verdict,savedAt:todayISO(),audit:docAudit,read:docRead,prov:{...prov},quotes:{...provQuotes}}],outcome:null}); CASES.list=CASES.list.slice(0,10); CASES.active=id; }
 /* Returns what the result screen needs: the previous notice to compare with, or a question. */
 function saveCase(inp,r){
   const c=currentCase();
   if(!c){ newCase(inp,r); saveCases(); pendingLink=null; return null; }
   const lastN=c.notices[c.notices.length-1];
-  if(sameNotice(lastN.inp,inp)){ c.notices[c.notices.length-1]={inp,verdict:r.verdict,savedAt:todayISO()}; saveCases();
+  if(sameNotice(lastN.inp,inp)){ c.notices[c.notices.length-1]={inp,verdict:r.verdict,savedAt:todayISO(),audit:docAudit,read:docRead,prov:{...prov},quotes:{...provQuotes}}; saveCases();
     const prevN=c.notices[c.notices.length-2]; return prevN?{prev:{inp:prevN.inp,r:evaluate({...prevN.inp,today:inp.today})}}:null; }
   const looksSame=(normAddr(inp.address)&&normAddr(inp.address)===normAddr(lastN.inp.address))||(inp.landlord&&lastN.inp.landlord&&inp.landlord.toLowerCase()===lastN.inp.landlord.toLowerCase());
   if(pendingLink==="same"||(pendingLink==null&&looksSame)){
-    c.notices.push({inp,verdict:r.verdict,savedAt:todayISO()}); c.outcome=null; saveCases(); pendingLink=null;
+    c.notices.push({inp,verdict:r.verdict,savedAt:todayISO(),audit:docAudit,read:docRead,prov:{...prov},quotes:{...provQuotes}}); c.outcome=null; saveCases(); pendingLink=null;
     return {prev:{inp:lastN.inp,r:evaluate({...lastN.inp,today:inp.today})},linked:true};
   }
   if(pendingLink==="new"){ newCase(inp,r); saveCases(); pendingLink=null; return null; }
@@ -2373,14 +2736,14 @@ function compareCard(prev,cur){
     h("ul",{class:"diff"},d.map(x=>h("li",{class:x.kind,text:x.text}))));
 }
 function restoreCase(){
-  const c=currentCase(); if(!c) return; const x=c.notices[c.notices.length-1].inp;
-  resetNotice();
+  const c=currentCase(); if(!c) return; const nn=c.notices[c.notices.length-1]; const x=nn.inp;
+  resetNotice(); docAudit=nn.audit||null; docRead=nn.read||{}; prov=nn.prov||{}; provQuotes=nn.quotes||{};
   setRadio("formType",x.formType); curForm=x.formType==="unreadable"?"unreadable":null; $("#currentRent").value=x.currentRent||""; $("#proposedRent").value=x.proposedRent||""; $("#period").value=x.period||"month"; rentDayOptions();
   $("#startDate").value=x.startDate||""; $("#noticeDate").value=x.noticeDate||""; $("#landlord").value=x.landlord||""; $("#address").value=x.address||"";
   $("#received").value=x.received||""; setRadio("method",x.method); $("#emailQ").classList.toggle("hidden",x.method!=="email"); setRadio("emailAllowed",x.emailAllowed);
-  $("#tenancyStart").value=x.tenancyStart||""; $("#rentDay").value=x.rentDay||""; setRadio("raisedBefore",x.neverIncreased?"no":(x.raisedBefore||(x.lastIncrease?"yes":""))); $("#lastQ").classList.toggle("hidden",!(x.raisedBefore==="yes"||x.lastIncrease)); $("#lastIncrease").value=x.lastIncrease||""; setRadio("lastHow",x.lastHow||"");
+  $("#tenancyStart").value=x.tenancyStart||""; $("#rentDay").value=x.rentDay||""; $("#firstSince2003").value=x.firstSince2003||""; setRadio("raisedBefore",x.neverIncreased?"no":(x.raisedBefore||(x.lastIncrease?"yes":""))); $("#lastQ").classList.toggle("hidden",!(x.raisedBefore==="yes"||x.lastIncrease)); $("#lastIncrease").value=x.lastIncrease||""; setRadio("lastHow",x.lastHow||"");
   setRadio("scope",x.scope); curScope=x.scope==="stillunsure"?"stillunsure":null;
-  writtenHint(); location.hash="#notice"; setTimeout(()=>runCheck({restoring:true}),60);
+  writtenHint(); paintProv(); location.hash="#notice"; setTimeout(()=>runCheck({restoring:true}),60);
 }
 const OUTCOMES=[
   ["withdrew","My landlord dropped the increase"],

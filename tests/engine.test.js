@@ -11,7 +11,7 @@ const vm = require("node:vm");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const src = html.slice(html.indexOf("// ENGINE START"), html.indexOf("// ENGINE END"));
 const E = {};
-vm.runInNewContext(src + "\nObject.assign(E,{evaluate,evaluateEviction,checkMessage,compareNotices,radarDates,advertFields,evidenceStats,protectText,restoreText,parseD,fmt,addDays});", { E });
+vm.runInNewContext(src + "\nObject.assign(E,{auditForm4A,timelinePoints,decisionsSummary,TRIBUNAL_DECISIONS,rentContext,classifyReply,appropriateDate,evaluate,evaluateEviction,checkMessage,compareNotices,radarDates,advertFields,evidenceStats,protectText,restoreText,parseD,fmt,addDays});", { E });
 
 // A complete, clean notice. Each test changes one thing.
 const base = {
@@ -76,7 +76,10 @@ test("review #2: first-year rule is 52 weeks (364 days), not 12 calendar months"
 });
 
 test("review #2: once-a-year rule is 52 weeks after the last increase took effect", () => {
-  const r = ev({ neverIncreased: false, raisedBefore: "yes", lastIncrease: "2026-01-02", lastHow: "notice" });
+  // Exactly 52 weeks with box 4.4 unknown: flagged, because the 53-week rule might apply.
+  assert.equal(check(ev({ neverIncreased: false, raisedBefore: "yes", lastIncrease: "2026-01-02", lastHow: "notice" }), "yearly").status, "unsure");
+  // With box 4.4 known and no drift: 52 weeks is enough.
+  const r = ev({ neverIncreased: false, raisedBefore: "yes", lastIncrease: "2026-01-02", lastHow: "notice", firstSince2003: "2015-01-02" });
   assert.equal(check(r, "yearly").status, "pass");
   const r2 = ev({ neverIncreased: false, raisedBefore: "yes", lastIncrease: "2026-01-03", lastHow: "notice" });
   assert.equal(check(r2, "yearly").status, "fail");
@@ -164,4 +167,53 @@ test("translation guard keeps dates and amounts, and spots dropped ones", () => 
   assert.equal(back.missing.length, 0);
   assert.match(back.text, /£1,650.*1 Ocak 2027.*Form 4A/);
   assert.equal(E.restoreText("Öde", p.keep).missing.length, 3);
+});
+
+test("53-week rule: drift of more than six days from the box 4.4 anniversary adds a week", () => {
+  const r = ev({ neverIncreased: false, raisedBefore: "yes", lastIncrease: "2026-01-02", lastHow: "notice", firstSince2003: "2010-01-20" });
+  assert.equal(r.calc.yearly.how.includes("53 weeks"), true);
+  assert.equal(check(r, "yearly").status, "fail");
+});
+
+test("Form 4A audit flags what matters and never calls a missing signature fatal", () => {
+  const a = E.auditForm4A({ tenantNames: "filled", propertyAddress: "filled", landlordName: "filled", landlordAddress: "blank", currentRent: "filled", tenancyStart: "filled", newRent: "filled", startDate: "unclear", signature: "blank" },
+    { tenancyStart: "2025-03-01", currentRent: "1650" }, { tenancyStart: "2025-04-01", currentRent: 1650 });
+  const by = (k) => a.find((x) => x.k === k);
+  assert.equal(by("signature").level, "info");
+  assert.match(by("signature").note, /unsigned Form 4A valid/);
+  assert.equal(by("startDate").level, "flag");
+  assert.equal(by("landlordAddress").level, "flag");
+  assert.equal(by("mismatch-tenancy").level, "flag");
+  assert.equal(a.some((x) => x.k === "mismatch-rent"), false);
+  assert.equal(E.auditForm4A(null), null);
+});
+
+test("timeline is in date order and includes the deadline", () => {
+  const i = { ...base, received: "2026-11-20", method: "post" };
+  const p = E.timelinePoints(E.evaluate(i), i);
+  assert.equal(JSON.stringify(p.map((x) => x.k)), JSON.stringify(["written", "received", "today", "start", "earliest"]));
+});
+
+test("tribunal decisions: summary counts below-ask and same-as-ask", () => {
+  const s = E.decisionsSummary(E.TRIBUNAL_DECISIONS);
+  assert.equal(s.n, 16);
+  assert.equal(s.below, 9);
+  assert.equal(s.same, 7);
+  assert.ok(s.avgCut > 2 && s.avgCut < 10);
+});
+
+test("ONS context uses a regional figure only where ONS states one", () => {
+  assert.equal(E.rentContext(18.2, "North West").area, "North West");
+  assert.equal(E.rentContext(18.2, "London").area, "England");
+  assert.equal(E.rentContext(18.2, "London").avg, 2350);
+});
+
+test("landlord replies are sorted into next steps", () => {
+  assert.ok(E.classifyReply("We have decided to withdraw the increase and keep your rent the same.").kinds.includes("withdraw"));
+  const o = E.classifyReply("We could meet you halfway at £1,800 a month instead.");
+  assert.ok(o.kinds.includes("offer")); assert.equal(o.amount, 1800);
+  assert.ok(E.classifyReply("The notice is valid and you must pay the new rent from January.").kinds.includes("insist"));
+  assert.ok(E.classifyReply("We will serve a new notice next week.").kinds.includes("newnotice"));
+  assert.ok(E.classifyReply("If you go to the tribunal we will end the tenancy.").kinds.includes("threat"));
+  assert.equal(E.classifyReply("Thanks, noted.").kinds[0], "unclear");
 });

@@ -10,8 +10,15 @@ Counter helps private renters in England check a rent increase, an eviction noti
 - **Never guesses**: if a fact the rules depend on is missing or unclear, Counter asks for that one thing on the result screen instead of calling the notice valid. Arguable points are shown as "needs a closer look", not as a verdict.
 - **Deadline first**: the tribunal deadline and the official route come before any letter. Negotiating is shown as a separate option that doesn't pause the deadline. Validity-only challenges are pointed to the paper MR1 form.
 - **How Counter knows**: every fact is labelled as read from the document (with the printed words), your answer, or worked out by Counter (with the sum and a link to the rule).
+- **Your dates on one line**: a timeline of when the notice was dated, reached you, the earliest valid start and the deadline. Drag the day it reached you and watch the answer change.
+- **Form 4A, section by section**: the AI reports which parts of the official form are filled in (and reads boxes 4.2 to 4.4); the rules decide what's worth a look. A missing signature is never called fatal: a tribunal found an unsigned Form 4A valid.
+- **How your increase compares**: your rise next to the ONS average for England or your region, and 16 recent tribunal decisions (asked vs set), each linked to GOV.UK.
+- **Your landlord replied?**: paste it; Counter says what it seems to mean (dropping it, an offer, insisting, a new notice, a threat), what to do next, and keeps a dated note in the case.
+- **MR1 question by question**: answers numbered like the official form, each with a copy button, plus where to send it and what happens next.
+- **Adviser link**: a read-only link to the case for an adviser. The case travels inside the link; nothing is stored on a server.
+- **Demo kit** (More → Demo kit): three printable made-up notices and a QR code.
 - **Case history**: a new notice for the same home is added to the same case and compared with the previous one (what changed, which problems went away, the new deadline). Evidence stays.
-- **One-page case summary**: dates, rents, findings, missing facts (clearly marked), chosen evidence and official links, to print, save as PDF or share.
+- **One-page case summary**: dates, rents, findings, missing facts (clearly marked), chosen evidence, Form 4A check, landlord replies and official links, to print, save as PDF or share.
 - **Evidence you confirm**: values read from an advert screenshot are shown for checking before they're added (nothing is assumed, like monthly or a studio). Evidence is labelled by kind: proof, asking price, tribunal, unverified, weaker. Shared rents are picked one by one.
 - **Notice to leave**: Section 21 notices given on or after 1 May 2026, and selling/moving-in notices with too little notice or in the first 12 months. Missing dates are asked for, never assumed.
 - **Landlord message check**: points to wording worth a closer look (bidding, rent upfront, Section 21, retaliation, refusing benefits or children) with the exact quote and why it was flagged. Sentences that rule something out aren't reported as breaches.
@@ -26,7 +33,7 @@ Legal decisions are made by deterministic rules in the browser. AI only reads do
 
 ## Tests
 
-The rule engine is tested against the real `index.html` (no build step):
+The rule engine is tested against the real `index.html` (no build step), including property tests on thousands of random incomplete cases. Document reading has its own evaluation set: see `eval/README.md`.
 
 ```
 node --test tests/*.test.js
@@ -59,6 +66,8 @@ Without the AI variables, every check still works and details are typed in by ha
 - `api/data.js`: shared rents and anonymous counters
 - `api/health.js`: tells the app which features are on
 - `sw.js`, `manifest.webmanifest`: installable, works offline
-- `tests/engine.test.js`: regression tests for the rules
+- `tests/`: regression and property tests for the rules
+- `eval/`: document-reading evaluation set and scorer
+- `vendor/qrcode.js`: QR code generator (MIT, Kazuhiko Arase), loaded only on the demo kit page
 
 Counter gives general information, not legal advice. For advice, contact [Shelter](https://england.shelter.org.uk/get_help) (0808 800 4444) or [Citizens Advice](https://www.citizensadvice.org.uk/housing/).
