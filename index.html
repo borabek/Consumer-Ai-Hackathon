@@ -293,6 +293,49 @@ body.has-ai .ai-only-block{display:block}
 .iconbtn.go{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:800}
 .iconbtn.rec{background:var(--red);color:#fff;border-color:var(--red);animation:pulse 1.2s infinite}
 @keyframes pulse{50%{opacity:.6}}
+
+/* ---- v8: motion, feedback, larger text ---- */
+.hdr-actions{display:flex;gap:8px;align-items:center}
+.logo{min-height:44px}
+.sizebtn{appearance:none;font:inherit;font-weight:800;cursor:pointer;min-width:44px;justify-content:center}
+.sizebtn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+html.big main{zoom:1.16}
+html.big .bottomnav a{font-size:13px}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes popIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+[data-view].entering{animation:viewIn .22s ease-out both}
+.wstep.entering{animation:viewIn .2s ease-out both}
+.verdict{animation:popIn .28s cubic-bezier(.2,.8,.2,1.2) both}
+.verdict .emoji{display:inline-block;animation:wave .6s ease-out .15s both}
+@keyframes wave{0%{transform:scale(.4) rotate(-12deg);opacity:0}60%{transform:scale(1.15) rotate(6deg);opacity:1}100%{transform:none}}
+#results>*,#msgResults>*,#evResults>*,#askOut>*,#radarResults>*{animation:viewIn .25s ease-out both}
+#results>*:nth-child(2),#msgResults>*:nth-child(2),#evResults>*:nth-child(2){animation-delay:.06s}
+#results>*:nth-child(3),#msgResults>*:nth-child(3),#evResults>*:nth-child(3){animation-delay:.12s}
+#results>*:nth-child(4),#evResults>*:nth-child(4){animation-delay:.18s}
+details.acc[open]>.accbody{animation:fadeIn .2s ease-out both}
+.countdown .n{display:inline-block;animation:popIn .4s ease-out .2s both}
+.btn,.tile,.row-link,.chip,.iconbtn,.bottomnav a,details.acc>summary,.seg label{transition:transform .08s ease,background-color .15s,border-color .15s,opacity .15s;-webkit-tap-highlight-color:transparent}
+.btn:active,.chip:active,.iconbtn:active,.row-link:active,.seg label:active,details.acc>summary:active{transform:scale(.97)}
+.bottomnav a:active{transform:scale(.92)}
+.progress div{transition:width .35s cubic-bezier(.2,.8,.2,1)}
+/* scanning loader */
+.scan{display:grid;grid-template-columns:72px 1fr;gap:14px;align-items:center;background:var(--paper2);border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:10px;animation:fadeIn .2s both}
+.scan .thumb{position:relative;width:72px;height:92px;border-radius:8px;overflow:hidden;background:var(--line)}
+.scan .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.scan .thumb::after{content:"";position:absolute;left:0;right:0;height:22px;top:-22px;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--accent) 55%,transparent),transparent);animation:scanline 1.3s ease-in-out infinite}
+@keyframes scanline{to{top:100%}}
+.scan b{display:block;font-size:16px}
+.scan .stepmsg{font-size:14px;color:var(--muted);min-height:1.4em;animation:fadeIn .3s both}
+.scan .bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}
+.scan .bar i{display:block;height:100%;width:30%;background:var(--accent);border-radius:99px;animation:indet 1.2s ease-in-out infinite}
+@keyframes indet{0%{transform:translateX(-100%)}100%{transform:translateX(340%)}}
+/* skeleton lines */
+.skel{display:grid;gap:10px;padding:4px 0}
+.skel i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--line) 0%,var(--paper2) 50%,var(--line) 100%);background-size:200% 100%;animation:shimmer 1.1s linear infinite}
+.skel i:nth-child(2){width:92%}.skel i:nth-child(3){width:70%}
+@keyframes shimmer{to{background-position:-200% 0}}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -300,7 +343,7 @@ body.has-ai .ai-only-block{display:block}
   <div class="wrap">
     <div class="brand">
       <a class="logo" href="#home" aria-label="Counter home"><span class="mark">C</span>Counter</a>
-      <a class="helpbtn" href="#help">Need help?</a>
+      <div class="hdr-actions"><button class="helpbtn sizebtn" type="button" id="sizeBtn" aria-pressed="false" aria-label="Larger text">Aa</button><a class="helpbtn" href="#help">Need help?</a></div>
     </div>
   </div>
 </header>
@@ -325,7 +368,7 @@ body.has-ai .ai-only-block{display:block}
     <input type="file" id="snapFile" accept="image/*" class="hidden">
     <p class="hint center ai-only-block">From your landlord or agent. Counter works out what it is and checks it.</p>
     <form class="tellrow" id="tellForm" autocomplete="off">
-      <input type="text" id="tellText" placeholder="Or tell us what happened, in any language" aria-label="Tell us what happened" maxlength="600">
+      <input type="text" id="tellText" placeholder="Or tell us what happened" aria-label="Tell us what happened" maxlength="600">
       <button class="iconbtn hidden" type="button" id="micBtn" aria-label="Speak">🎙️</button>
       <button class="iconbtn go" type="submit" aria-label="Go">→</button>
     </form>
@@ -972,7 +1015,8 @@ function icsFile(title,dateT,desc){
 function route(){
   const r=(location.hash||"#home").slice(1).split("?")[0];
   const name=["home","more","help","ask","letters","evict","notice","message","radar","pool","stats"].includes(r)?r:"home";
-  $$("[data-view]").forEach(v=>v.classList.toggle("hidden",v.id!=="v-"+name));
+  $$("[data-view]").forEach(v=>{ const show=v.id==="v-"+name; const was=!v.classList.contains("hidden"); v.classList.toggle("hidden",!show);
+    if(show&&!was){ v.classList.remove("entering"); void v.offsetWidth; v.classList.add("entering"); } });
   const navKey={home:"home",notice:"notice",ask:"ask",letters:"letters"}[name]||"more";
   $$("#tabs a").forEach(a=>{ if(a.dataset.r===navKey) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
   if(name==="letters"){ const lc=$("#letterChoices"); if(lc&&!$("#letterCard")) lc.classList.remove("hidden"); }
@@ -990,7 +1034,7 @@ const STEPS=["photo","details","received","tenancy","scope","result"];
 let curStep="photo";
 function showStep(name,noScroll){
   curStep=name;
-  $$(".wstep").forEach(s=>s.classList.toggle("hidden",s.dataset.step!==name));
+  $$(".wstep").forEach(s=>{ const show=s.dataset.step===name; s.classList.toggle("hidden",!show); if(show){ s.classList.remove("entering"); void s.offsetWidth; s.classList.add("entering"); } });
   const i=STEPS.indexOf(name), n=STEPS.length-1;
   $("#wBar").style.width=Math.round((Math.min(i,n)/n)*100)+"%";
   $("#wCount").textContent=name==="result"?"Your result":"Step "+(i+1)+" of "+n;
@@ -1097,9 +1141,10 @@ Rules: formType is "4A" only if the document says Form 4A; "4" if it says Form 4
 async function readNoticeImage(blob,label){
   const st=$("#readStatus");
   if(!CAP.ai||!CAP.aiImages){ st.className="status"; st.textContent="Photo reading isn't switched on here, so let's type it in."; setTimeout(()=>showStep("details"),900); return; }
-  st.className="status"; st.replaceChildren(h("span",{class:"spin"}),"Reading "+label+"… this takes a few seconds.");
+  st.className="status"; st.replaceChildren();
+  const ld=scanLoader(blob,"Reading "+label,READ_STEPS); st.after(ld.el);
   try{
-    const r=await CAP.ai(EXTRACT_PROMPT,{images:[blob],modelTier:"default"});
+    const r=await CAP.ai(EXTRACT_PROMPT,{images:[blob],modelTier:"default"}).finally(()=>ld.stop());
     const x=parseJSON(r&&r.text);
     if(!x){ st.className="status err"; st.textContent="Couldn't read that clearly. Let's type it in instead."; setTimeout(()=>showStep("details"),1200); return; }
     fillNotice(x);
@@ -1135,6 +1180,17 @@ function runCheck(){
   store.set("tenancy",{tenancyStart:inp.tenancyStart,lastIncrease:inp.lastIncrease,neverIncreased:inp.neverIncreased,rent:toMonthly(Number(inp.currentRent)||0,inp.period)||null});
 }
 
+/* ---------- Loading visuals ---------- */
+function scanLoader(blob,title,steps){
+  const msg=h("div",{class:"stepmsg",text:steps[0]});
+  const el=h("div",{class:"scan",role:"status","aria-live":"polite"},
+    h("div",{class:"thumb"},blob?h("img",{src:URL.createObjectURL(blob),alt:""}):null),
+    h("div",null,h("b",{text:title}),msg,h("div",{class:"bar"},h("i"))));
+  let i=0; const t=setInterval(()=>{ i=(i+1)%steps.length; msg.textContent=steps[i]; msg.style.animation="none"; void msg.offsetWidth; msg.style.animation=""; },1300);
+  return {el,stop(){clearInterval(t); el.remove();}};
+}
+function skeleton(){ return h("div",{class:"skel","aria-label":"Loading"},h("i"),h("i"),h("i")); }
+const READ_STEPS=["Finding what kind of letter it is…","Reading the dates…","Reading the rent amounts…","Almost there…"];
 /* ---------- Simple UI helpers ---------- */
 function acc(icon,title,sub,build,open){
   const d=h("details",{class:"acc",open:open?true:null});
@@ -1165,7 +1221,7 @@ function langCard(getText){
   const sel=h("select",{"aria-label":"Language"},LANGS.map(([en,nat])=>h("option",{value:en,text:nat+" ("+en+")"})));
   const out=h("div",{class:"langout hidden",dir:"auto"}); const st=h("div",{class:"status"});
   const btn=h("button",{class:"btn small",type:"button",text:"Explain",onclick:async()=>{
-    btn.disabled=true; st.className="status"; st.replaceChildren(h("span",{class:"spin"}),"Translating…"); out.classList.remove("hidden"); out.textContent="";
+    btn.disabled=true; st.className="status"; st.textContent=""; out.classList.remove("hidden"); out.replaceChildren(skeleton());
     try{
       const r=await CAP.ai("Translate this explanation for a renter in England into "+sel.value+". Use short, simple sentences that someone with no legal knowledge understands. Keep all dates, amounts, names, phone numbers and form names (Form 4A, Form MR1) exactly as they are. Do not add advice. Return only the translation.\n\n---\n"+getText(),{modelTier:"quick",onText:({text})=>{out.textContent=text;}});
       if(r&&r.text) out.textContent=r.text.trim(); st.className="status"; st.textContent="Translated. The letter to your landlord stays in English."; logEvent("translate");
@@ -1652,8 +1708,8 @@ async function runAsk(){
     h("p",{class:"note"},"This is general information, not legal advice. For your situation, call Shelter free on ",h("a",{href:"tel:08088004444",text:"0808 800 4444"}),".")];
   if(CAP.ai){
     st.className="status"; st.replaceChildren(h("span",{class:"spin"}),"Looking it up…");
-    const ansBox=h("div",{class:"langout",dir:"auto"});
-    out.append(h("div",{class:"card"},h("h2",{text:"Answer"}),ansBox));
+    const ansBox=h("div",{class:"langout",dir:"auto"},skeleton());
+    out.append(h("div",{class:"card"},h("h2",{text:"Answer"}),ansBox)); st.textContent="";
     try{
       const facts=KB.map(f=>"["+f.id+"] "+f.title+": "+f.text).join("\n");
       const r=await CAP.ai(`You help private renters in England. Answer the renter's question using ONLY the facts below. Never add rules, numbers or dates that are not in the facts. If the facts don't clearly answer it, say you're not sure and that they should ask Shelter, and set covered to false.
@@ -1982,10 +2038,12 @@ function go(hash,after){ if(location.hash===hash) { after&&after(); return; } lo
 async function snapLetter(file){
   const st=$("#snapStatus");
   if(!CAP.ai||!CAP.aiImages){ st.className="status err"; st.textContent="Photo reading isn't available here. Pick a tile below."; return; }
-  st.className="status"; st.replaceChildren(h("span",{class:"spin"}),"Reading your letter… a few seconds.");
+  st.className="status"; st.replaceChildren();
+  let ld=null;
   try{
     const blob=await shrinkImage(file);
-    const r=await CAP.ai(SNAP_PROMPT,{images:[blob],modelTier:"default"});
+    ld=scanLoader(blob,"Reading your letter",READ_STEPS); st.after(ld.el);
+    const r=await CAP.ai(SNAP_PROMPT,{images:[blob],modelTier:"default"}).finally(()=>ld&&ld.stop());
     const x=parseJSON(r&&r.text); if(!x||!x.kind) throw {code:"parse"};
     st.textContent=""; logEvent("read");
     if(x.kind==="rent_increase"){
@@ -2065,6 +2123,11 @@ Situation: """${t.slice(0,600)}"""`,{modelTier:"quick"});
 $("#askBtn").addEventListener("click",runAsk);
 $("#askQ").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();runAsk();}});
 (()=>{const hs=$("#homeShare"); if(hs) hs.append(shareCounterCard());})();
+(function initSize(){
+  const b=$("#sizeBtn"); const apply=on=>{ document.documentElement.classList.toggle("big",on); b.setAttribute("aria-pressed",on?"true":"false"); };
+  apply(!!store.get("bigText"));
+  b.addEventListener("click",()=>{ const on=!document.documentElement.classList.contains("big"); apply(on); store.set("bigText",on); toast(on?"Larger text on":"Normal text size"); });
+})();
 route();
 showStep("photo",true);
 if("serviceWorker" in navigator&&WEB_MODE){ window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{})); }
