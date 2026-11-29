@@ -12,6 +12,8 @@
 //   AI_MODEL_FALLBACK  optional: a different model for the retry when the first call hangs or is refused
 //   AI_THINKING_LEVEL  optional, Gemini 3: minimal | low | medium | high (lower = faster)
 //   AI_MODEL_CHOICES  optional, comma list: models a request may ask for by name (for side-by-side tests)
+//   AI_HEDGE_MS     optional: start a parallel call when the first hasn't answered after this long (default 6000)
+//   AI_TIMEOUT_MS   optional: give up after this long (default 25000)
 //   AI_HOURLY_LIMIT per-visitor calls per hour (default 40)
 //   AI_DAILY_LIMIT  total calls per day across everyone (default 3000)
 const { clientIp, overLimit } = require("./_store");
@@ -61,36 +63,73 @@ module.exports = async (req, res) => {
 
   const gemini = isGemini(url);
   try {
-    // Free AI plans sometimes hang or refuse for a moment: cut a stuck call short and try once more.
-    // The retry goes to a different model when one is set: models have their own limits and capacity.
-    const call = (m) => withTimeout((signal) => gemini ? callGemini(url, key, m, images, prompt, signal) : callAnthropic(url, key, m, images, prompt, signal), Number(process.env.AI_TIMEOUT_MS || 20000));
-    const failed = (e) => ({ status: 599, ok: false, text: async () => String(e && e.name) });
-    let used = model;
-    let upstream = await call(model).catch(failed);
-    if (!noFallback && ([429, 503, 529, 599].includes(upstream.status) || upstream.status === 404)) {
-      const backup = process.env.AI_MODEL_FALLBACK || model;
-      used = backup;
-      if (backup === model) await new Promise((r) => setTimeout(r, 1200));
-      console.error("ai retry", upstream.status, model, "->", backup);
-      upstream = await call(backup).catch(failed);
-    }
-    if (upstream.status === 599) { console.error("ai timeout"); return res.status(429).json({ error: "busy" }); }
-    if (upstream.status === 429 || upstream.status === 529 || upstream.status === 503) return res.status(429).json({ error: "busy" });
-    if (!upstream.ok) {
-      console.error("ai upstream", upstream.status, (await upstream.text()).slice(0, 300));
-      return res.status(502).json({ error: "upstream" });
-    }
-    const j = await upstream.json();
-    const text = gemini
-      ? ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []).filter((p) => !p.thought && typeof p.text === "string").map((p) => p.text).join("")
-      : (j.content || []).filter((c) => c.type === "text").map((c) => c.text).join("");
-    if (!text) console.error("ai empty", gemini ? JSON.stringify((j.candidates && j.candidates[0] && j.candidates[0].finishReason) || j.promptFeedback || "").slice(0, 200) : j.stop_reason);
-    return res.status(200).json({ text, model: used });
+    const out = await hedged(gemini, url, key, model, images, prompt, noFallback);
+    if (out.ok) return res.status(200).json({ text: out.text, model: out.model });
+    console.error("ai failed", out.status, out.detail || "");
+    if ([429, 503, 529, 599].includes(out.status)) return res.status(429).json({ error: "busy" });
+    return res.status(502).json({ error: "upstream" });
   } catch (e) {
     console.error("ai error", e);
     return res.status(502).json({ error: "upstream" });
   }
 };
+
+// Free AI plans sometimes hang on a call that would normally answer in 2-7 s.
+// Rather than wait for a stuck call, start another one after AI_HEDGE_MS (default 6 s)
+// and use whichever answers first. A call that fails fast (429/503/404) starts the next
+// one at once. Up to three calls: the main model, the fallback model, the main model again.
+// Everything stops after AI_TIMEOUT_MS (default 25 s).
+function hedged(gemini, url, key, model, images, prompt, noFallback) {
+  const backup = process.env.AI_MODEL_FALLBACK || model;
+  // A side-by-side test asks for one model only, so its numbers are that model's own.
+  const plan = noFallback ? [model] : [model, backup, model];
+  const hedgeMs = Number(process.env.AI_HEDGE_MS || 6000);
+  const capMs = Number(process.env.AI_TIMEOUT_MS || 25000);
+  return new Promise((resolve) => {
+    const controllers = [];
+    const timers = [];
+    let next = 0, finishedCalls = 0, settled = false;
+    let last = { ok: false, status: 599, detail: "timeout" };
+    const finish = (r) => {
+      if (settled) return;
+      settled = true;
+      timers.forEach(clearTimeout);
+      controllers.forEach((c) => c.abort());
+      resolve(r);
+    };
+    const doneOne = (r) => {
+      finishedCalls++;
+      if (r.ok) return finish(r);
+      last = r;
+      if (next < plan.length) launch();
+      else if (finishedCalls >= plan.length) finish(last);
+    };
+    const launch = () => {
+      if (settled || next >= plan.length) return;
+      const m = plan[next++];
+      const ac = new AbortController();
+      controllers.push(ac);
+      if (next < plan.length) timers.push(setTimeout(launch, hedgeMs));
+      const call = gemini ? callGemini(url, key, m, images, prompt, ac.signal) : callAnthropic(url, key, m, images, prompt, ac.signal);
+      call.then(async (r) => {
+        if (!r.ok) return doneOne({ ok: false, status: r.status, detail: m + " " + (await r.text().catch(() => "")).slice(0, 200) });
+        const j = await r.json().catch(() => null);
+        const text = extractText(gemini, j);
+        if (text) return doneOne({ ok: true, text, model: m });
+        doneOne({ ok: false, status: 503, detail: m + " empty " + JSON.stringify((gemini ? j && j.candidates && j.candidates[0] && j.candidates[0].finishReason : j && j.stop_reason) || "").slice(0, 100) });
+      }).catch((e) => doneOne({ ok: false, status: 599, detail: m + " " + (e && e.name) }));
+    };
+    timers.push(setTimeout(() => finish(last.status === 599 ? last : { ok: false, status: 599, detail: "cap" }), capMs));
+    launch();
+  });
+}
+
+function extractText(gemini, j) {
+  if (!j) return "";
+  return gemini
+    ? ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []).filter((p) => !p.thought && typeof p.text === "string").map((p) => p.text).join("")
+    : (j.content || []).filter((c) => c.type === "text").map((c) => c.text).join("");
+}
 
 async function withTimeout(fn, ms) {
   const ac = new AbortController();
