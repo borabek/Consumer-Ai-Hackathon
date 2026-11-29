@@ -1324,8 +1324,12 @@ function blobToB64(b){return new Promise((res,rej)=>{const r=new FileReader();r.
 function httpAi(){
   return async(input,opts={})=>{
     const images=[]; for(const b of (opts.images||[]).slice(0,2)) images.push({type:b.type||"image/jpeg",data:await blobToB64(b)});
-    let resp; try{ resp=await fetch("/api/ai",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({prompt:typeof input==="string"?input:String(input),tier:opts.modelTier||"default",images})}); }
+    const body=JSON.stringify({prompt:typeof input==="string"?input:String(input),tier:opts.modelTier||"default",images});
+    const send=()=>fetch("/api/ai",{method:"POST",headers:{"content-type":"application/json"},body});
+    let resp; try{ resp=await send(); }
     catch(e){ throw {code:"unavailable",message:"network"}; }
+    // The free AI plan sometimes says "too busy" for a moment: wait a little and try once more before showing an error.
+    if(resp.status===429||resp.status===502){ await new Promise(r=>setTimeout(r,3000)); try{ resp=await send(); }catch(e){ throw {code:"unavailable",message:"network"}; } }
     if(resp.status===429) throw {code:"rate_limited",message:"busy"};
     if(!resp.ok) throw {code:"unavailable",message:"server "+resp.status};
     const j=await resp.json().catch(()=>({}));
