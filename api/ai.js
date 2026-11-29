@@ -1,0 +1,81 @@
+// Server-side AI proxy. The API key never reaches the browser.
+// Configure in Vercel → Settings → Environment Variables:
+//   AI_API_KEY      secret key
+//   AI_API_URL      messages endpoint
+//   AI_MODEL_FAST   model id for quick tasks (translation, Q&A)
+//   AI_MODEL_SMART  model id for reading photos
+//   AI_VERSION_HEADER  name of the provider's version header (optional)
+//   AI_API_VERSION     value of that header (optional)
+//   AI_HOURLY_LIMIT per-visitor calls per hour (default 40)
+//   AI_DAILY_LIMIT  total calls per day across everyone (default 3000)
+const { clientIp, overLimit } = require("./_store");
+
+const IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
+
+module.exports = async (req, res) => {
+  res.setHeader("cache-control", "no-store");
+  if (req.method !== "POST") return res.status(405).json({ error: "method" });
+
+  const key = process.env.AI_API_KEY;
+  const url = process.env.AI_API_URL;
+  if (!key || !url) return res.status(503).json({ error: "ai_off" });
+
+  const body = typeof req.body === "string" ? safeParse(req.body) : req.body || {};
+  const prompt = typeof body.prompt === "string" ? body.prompt.slice(0, 12000) : "";
+  if (!prompt) return res.status(400).json({ error: "prompt" });
+
+  const images = Array.isArray(body.images) ? body.images.slice(0, 2) : [];
+  for (const im of images) {
+    if (!im || !IMAGE_TYPES.has(im.type) || typeof im.data !== "string" || im.data.length > 3_000_000) {
+      return res.status(400).json({ error: "image" });
+    }
+  }
+
+  const ip = clientIp(req);
+  const hour = new Date().toISOString().slice(0, 13);
+  const day = hour.slice(0, 10);
+  if (await overLimit(`rl:ai:${ip}:${hour}`, Number(process.env.AI_HOURLY_LIMIT || 40), 3600)) {
+    return res.status(429).json({ error: "busy" });
+  }
+  if (await overLimit(`rl:ai:all:${day}`, Number(process.env.AI_DAILY_LIMIT || 3000), 90000)) {
+    return res.status(429).json({ error: "busy" });
+  }
+
+  const fast = process.env.AI_MODEL_FAST;
+  const smart = process.env.AI_MODEL_SMART || fast;
+  const model = images.length || body.tier === "default" || body.tier === "complex" ? smart : fast;
+
+  const content = [
+    ...images.map((im) => ({ type: "image", source: { type: "base64", media_type: im.type, data: im.data } })),
+    { type: "text", text: prompt },
+  ];
+
+  try {
+    const upstream = await fetch(url, {
+      method: "POST",
+      headers: providerHeaders(key),
+      body: JSON.stringify({ model, max_tokens: 1500, messages: [{ role: "user", content }] }),
+    });
+    if (upstream.status === 429 || upstream.status === 529) return res.status(429).json({ error: "busy" });
+    if (!upstream.ok) {
+      console.error("ai upstream", upstream.status, (await upstream.text()).slice(0, 300));
+      return res.status(502).json({ error: "upstream" });
+    }
+    const j = await upstream.json();
+    const text = (j.content || []).filter((c) => c.type === "text").map((c) => c.text).join("");
+    return res.status(200).json({ text });
+  } catch (e) {
+    console.error("ai error", e);
+    return res.status(502).json({ error: "upstream" });
+  }
+};
+
+function providerHeaders(key) {
+  const h = { "content-type": "application/json", "x-api-key": key };
+  if (process.env.AI_VERSION_HEADER && process.env.AI_API_VERSION) h[process.env.AI_VERSION_HEADER] = process.env.AI_API_VERSION;
+  return h;
+}
+
+function safeParse(s) {
+  try { return JSON.parse(s); } catch { return {}; }
+}
