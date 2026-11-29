@@ -1,7 +1,7 @@
 // Shared, anonymous data: the agreed-rent pool and simple usage counters.
 const { hasStore, cmd, pipeline, clientIp, overLimit } = require("./_store");
 
-const EVENTS = ["check", "invalid", "message", "flag", "pool", "read", "ask", "evict", "outcome", "translate", "letter", "evidence", "ics", "radar"];
+const EVENTS = ["tell", "check", "invalid", "message", "flag", "pool", "read", "ask", "evict", "outcome", "translate", "letter", "evidence", "ics", "radar"];
 const KINDS = new Set(["agreed", "renewal", "tribunal"]);
 
 module.exports = async (req, res) => {

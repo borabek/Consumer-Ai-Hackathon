@@ -278,6 +278,20 @@ details.moreopts{margin-top:8px}
 details.moreopts>summary{font-size:14px;color:var(--accent);font-weight:700;cursor:pointer;padding:4px 0}
 textarea.draftedit{min-height:200px;max-height:320px}
 .wiz-head{margin-top:4px}
+
+.hero-action{padding:14px}
+.hero-action .status:empty{display:none}
+.status:empty{min-height:0}
+.snapbtn{min-height:60px;font-size:18px;border-radius:16px}
+.ai-only-block{display:none}
+body.has-ai .ai-only-block{display:block}
+.hint.center{text-align:center;margin:8px 0 10px}
+.tellrow{display:flex;gap:8px;align-items:center}
+.tellrow input{flex:1;min-width:0}
+.iconbtn{appearance:none;border:1px solid var(--line);background:var(--paper2);color:var(--ink);font-size:20px;width:48px;height:48px;border-radius:12px;cursor:pointer;flex:0 0 auto;display:grid;place-items:center}
+.iconbtn.go{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:800}
+.iconbtn.rec{background:var(--red);color:#fff;border-color:var(--red);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.6}}
 </style>
 </head>
 <body>
@@ -304,6 +318,17 @@ textarea.draftedit{min-height:200px;max-height:320px}
   <div class="hero home-hero">
     <p class="eyebrow">For renters in England</p>
     <h1>What's happening with your home?</h1>
+  </div>
+  <div class="card hero-action">
+    <label class="btn wide snapbtn ai-only" for="snapFile"><span aria-hidden="true">📷</span> Snap a letter</label>
+    <input type="file" id="snapFile" accept="image/*" class="hidden">
+    <p class="hint center ai-only-block">From your landlord or agent. Counter works out what it is and checks it.</p>
+    <form class="tellrow" id="tellForm" autocomplete="off">
+      <input type="text" id="tellText" placeholder="Or tell us what happened, in any language" aria-label="Tell us what happened" maxlength="600">
+      <button class="iconbtn hidden" type="button" id="micBtn" aria-label="Speak">🎙️</button>
+      <button class="iconbtn go" type="submit" aria-label="Go">→</button>
+    </form>
+    <div class="status" id="snapStatus" role="status"></div>
   </div>
   <div id="homeCase"></div>
   <div class="tiles">
@@ -1942,6 +1967,99 @@ kind is "s21" if it says Section 21 or Form 6A; "s8" if it says Section 8 or For
     st.className="status ok"; st.textContent="✓ Read from your photo. Check each answer, then tap Check my notice.";
   }catch(err){ if(err&&err.code&&err.code!=="parse") aiError(err,st); else {st.className="status err";st.textContent="Couldn't read it clearly. Fill in the details below.";} }
 });
+
+/* ---------- One-tap entry: snap any letter, or tell us what happened ---------- */
+const SNAP_PROMPT=`You are reading a photo of something a tenant in England received from their landlord or letting agent. First decide what it is, then extract only what is clearly visible. Don't guess; use null when unsure.
+Return ONLY JSON:
+{"kind":"rent_increase"|"eviction"|"message"|"other",
+ "formType":"4A"|"4"|"letter"|"unknown"|null,"landlordName":string|null,"propertyAddress":string|null,"noticeDate":"YYYY-MM-DD"|null,"currentRent":number|null,"proposedRent":number|null,"period":"month"|"week"|null,"startDate":"YYYY-MM-DD"|null,
+ "evKind":"s21"|"s8"|"other"|null,"served":"YYYY-MM-DD"|null,"end":"YYYY-MM-DD"|null,"reason":"sell"|"movein"|"arrears"|"other"|null,
+ "text":string|null,"summary":string}
+kind: "rent_increase" for a notice or letter asking for more rent (Form 4A, Form 4, or a letter); "eviction" for a notice to leave (Section 21, Form 6A, Section 8, Form 3A, or a letter telling the tenant to leave); "message" for a text, email or chat screenshot about renting; "other" for anything else.
+For "message" and "other", put the readable words in "text" (max 1500 characters). "summary" is one plain sentence saying what the document is. UK dates are day/month/year. Rents are numbers without £.`;
+function go(hash,after){ if(location.hash===hash) { after&&after(); return; } location.hash=hash; setTimeout(()=>after&&after(),80); }
+async function snapLetter(file){
+  const st=$("#snapStatus");
+  if(!CAP.ai||!CAP.aiImages){ st.className="status err"; st.textContent="Photo reading isn't available here. Pick a tile below."; return; }
+  st.className="status"; st.replaceChildren(h("span",{class:"spin"}),"Reading your letter… a few seconds.");
+  try{
+    const blob=await shrinkImage(file);
+    const r=await CAP.ai(SNAP_PROMPT,{images:[blob],modelTier:"default"});
+    const x=parseJSON(r&&r.text); if(!x||!x.kind) throw {code:"parse"};
+    st.textContent=""; logEvent("read");
+    if(x.kind==="rent_increase"){
+      $("#startOver").click(); fillNotice(x); if(!x.formType) setRadio("formType","unknown");
+      const p=$("#preview"); p.replaceChildren(h("img",{src:URL.createObjectURL(blob),alt:"Your letter"})); p.style.display="block";
+      go("#notice",()=>{ showStep("details"); const s2=$("#readStatus2"); s2.className="status ok"; s2.textContent="✓ It's a rent increase. We've filled in what we could read. Please check each answer."; });
+    } else if(x.kind==="eviction"){
+      if(["s21","s8","other"].includes(x.evKind)) setRadio("evKind",x.evKind); else setRadio("evKind","unsure");
+      $("#evReasonQ").classList.toggle("hidden",x.evKind!=="s8");
+      if(parseD(x.served)!=null) $("#evServed").value=x.served; if(parseD(x.end)!=null) $("#evEnd").value=x.end;
+      if(["sell","movein","arrears","other"].includes(x.reason)) setRadio("evReason",x.reason);
+      const t=store.get("tenancy"); if(t&&t.tenancyStart) $("#evTenancy").value=t.tenancyStart;
+      $("#evResults").replaceChildren();
+      go("#evict",()=>{ const s=$("#evReadStatus"); s.className="status ok"; s.textContent="✓ It's a notice to leave. Check the answers, add when your tenancy started, then tap Check my notice."; });
+    } else if(x.kind==="message"&&typeof x.text==="string"&&x.text.trim()){
+      $("#msgText").value=x.text.slice(0,4000); go("#message",()=>runMsg());
+    } else {
+      const sum=typeof x.summary==="string"?x.summary.slice(0,200):"a letter";
+      $("#askQ").value="I got this from my landlord: "+sum+" What does it mean for me?"; go("#ask",()=>runAsk());
+    }
+  }catch(e){ if(e&&e.code&&e.code!=="parse") aiError(e,st); else { st.className="status err"; st.textContent="Couldn't read that clearly. Try again in good light, or pick a tile below."; } }
+}
+$("#snapFile").addEventListener("change",e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=""; if(f) snapLetter(f); });
+
+const ROUTES={notice:"#notice",evict:"#evict",message:"#message",ask:"#ask",radar:"#radar",pool:"#pool",help:"#help",repair:"letters",pet:"letters",leave:"letters",deposit:"letters"};
+function keywordRoute(t){
+  const s=t.toLowerCase();
+  if(/section ?21|section ?8|evict|notice to (leave|quit)|kick(ed|ing)? (me )?out|leave (the|my) (flat|house|home)|move out by/.test(s)) return "evict";
+  if(/rent.{0,40}(up|increase|rise|raise|more)|form ?4a?\b|new rent/.test(s)) return "notice";
+  if(/repair|damp|mould|mold|leak|heating|boiler|broken/.test(s)) return "repair";
+  if(/\bpet|dog|cat\b/.test(s)) return "pet";
+  if(/deposit/.test(s)) return "deposit";
+  if(/move out|leaving|give notice/.test(s)) return "leave";
+  if(/offer|bid|upfront|in advance|dss|benefits|no kids|no children/.test(s)) return "message";
+  return "ask";
+}
+function routeTo(kind,text){
+  if(["repair","pet","leave","deposit"].includes(kind)){ go("#letters",()=>openLetter(kind)); return; }
+  if(kind==="message"){ $("#msgText").value=text; go("#message",()=>runMsg()); return; }
+  if(kind==="ask"){ $("#askQ").value=text; go("#ask",()=>runAsk()); return; }
+  if(kind==="notice"){ go("#notice",()=>showStep("photo")); return; }
+  go(ROUTES[kind]||"#ask");
+}
+let tellBusy=false;
+$("#tellForm").addEventListener("submit",async e=>{
+  e.preventDefault(); const t=$("#tellText").value.trim(); const st=$("#snapStatus"); if(!t||tellBusy) return;
+  tellBusy=true; logEvent("tell");
+  let kind=keywordRoute(t);
+  if(CAP.ai){
+    st.className="status"; st.replaceChildren(h("span",{class:"spin"}),"Finding the right help…");
+    try{
+      const r=await CAP.ai(`A renter in England describes their situation (any language). Pick the ONE best tool. Return ONLY JSON {"tool":"notice"|"evict"|"message"|"repair"|"pet"|"leave"|"deposit"|"radar"|"ask"}.
+notice = they got a rent increase or were told the rent will go up. evict = they got a notice or were told to leave. message = they want to check something a landlord or agent wrote or asked for (offers, upfront rent, refusing benefits or children). repair = something needs fixing. pet = they want a pet. leave = they want to move out. deposit = deposit questions. radar = when can rent go up next. ask = any other question.
+Situation: """${t.slice(0,600)}"""`,{modelTier:"quick"});
+      const x=parseJSON(r&&r.text); if(x&&typeof x.tool==="string"&&(x.tool in ROUTES)) kind=x.tool;
+    }catch(err){}
+    st.textContent="";
+  }
+  tellBusy=false; routeTo(kind,t);
+});
+(function initMic(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR) return;
+  const btn=$("#micBtn"); btn.classList.remove("hidden"); let rec=null;
+  btn.addEventListener("click",()=>{
+    if(rec){ try{rec.stop();}catch(e){} return; }
+    try{
+      rec=new SR(); rec.lang=navigator.language||"en-GB"; rec.interimResults=true; rec.maxAlternatives=1;
+      btn.classList.add("rec"); btn.textContent="⏹";
+      rec.onresult=ev=>{ let s=""; for(const r of ev.results) s+=r[0].transcript; $("#tellText").value=s; };
+      rec.onerror=()=>{ toast("Couldn't use the microphone. Type it instead."); };
+      rec.onend=()=>{ btn.classList.remove("rec"); btn.textContent="🎙️"; rec=null; if($("#tellText").value.trim()) $("#tellForm").requestSubmit(); };
+      rec.start();
+    }catch(e){ rec=null; btn.classList.remove("rec"); btn.textContent="🎙️"; toast("Couldn't use the microphone. Type it instead."); }
+  });
+})();
 
 $("#askBtn").addEventListener("click",runAsk);
 $("#askQ").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();runAsk();}});
