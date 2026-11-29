@@ -54,7 +54,14 @@ module.exports = async (req, res) => {
 
   const gemini = isGemini(url);
   try {
-    const upstream = gemini ? await callGemini(url, key, model, images, prompt) : await callAnthropic(url, key, model, images, prompt);
+    // Free AI plans sometimes hang or refuse for a moment: cut a stuck call short and try once more.
+    const call = () => withTimeout((signal) => gemini ? callGemini(url, key, model, images, prompt, signal) : callAnthropic(url, key, model, images, prompt, signal), Number(process.env.AI_TIMEOUT_MS || 20000));
+    let upstream = await call().catch((e) => ({ status: 599, ok: false, text: async () => String(e && e.name) }));
+    if ([429, 503, 529, 599].includes(upstream.status)) {
+      await new Promise((r) => setTimeout(r, 1200));
+      upstream = await call().catch((e) => ({ status: 599, ok: false, text: async () => String(e && e.name) }));
+    }
+    if (upstream.status === 599) { console.error("ai timeout"); return res.status(429).json({ error: "busy" }); }
     if (upstream.status === 429 || upstream.status === 529 || upstream.status === 503) return res.status(429).json({ error: "busy" });
     if (!upstream.ok) {
       console.error("ai upstream", upstream.status, (await upstream.text()).slice(0, 300));
@@ -72,26 +79,33 @@ module.exports = async (req, res) => {
   }
 };
 
+async function withTimeout(fn, ms) {
+  const ac = new AbortController();
+  const t = setTimeout(() => ac.abort(), ms);
+  try { return await fn(ac.signal); } finally { clearTimeout(t); }
+}
+
 function isGemini(url) {
   return process.env.AI_PROVIDER === "gemini" || /generativelanguage\.googleapis\.com/.test(url);
 }
 
-function callAnthropic(url, key, model, images, prompt) {
+function callAnthropic(url, key, model, images, prompt, signal) {
   const content = [
     ...images.map((im) => DOC_TYPES.has(im.type)
       ? { type: "document", source: { type: "base64", media_type: im.type, data: im.data } }
       : { type: "image", source: { type: "base64", media_type: im.type, data: im.data } }),
     { type: "text", text: prompt },
   ];
-  return fetch(url, { method: "POST", headers: providerHeaders(key), body: JSON.stringify({ model, max_tokens: 1500, messages: [{ role: "user", content }] }) });
+  return fetch(url, { method: "POST", signal, headers: providerHeaders(key), body: JSON.stringify({ model, max_tokens: 1500, messages: [{ role: "user", content }] }) });
 }
 
 // Gemini generateContent: photos and PDFs go inline; the key goes in a header, never in the URL.
-function callGemini(url, key, model, images, prompt) {
+function callGemini(url, key, model, images, prompt, signal) {
   const base = url.replace(/\/+$/, "").replace(/\/models\/.*$/, "");
   const parts = [...images.map((im) => ({ inline_data: { mime_type: im.type, data: im.data } })), { text: prompt }];
   return fetch(`${base}/models/${encodeURIComponent(model)}:generateContent`, {
     method: "POST",
+    signal,
     headers: { "content-type": "application/json", "x-goog-api-key": key },
     body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { maxOutputTokens: 4096, temperature: 0.2 } }),
   });
