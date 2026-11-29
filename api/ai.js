@@ -11,6 +11,7 @@
 //   AI_API_VERSION     value of that header (optional)
 //   AI_MODEL_FALLBACK  optional: a different model for the retry when the first call hangs or is refused
 //   AI_THINKING_LEVEL  optional, Gemini 3: minimal | low | medium | high (lower = faster)
+//   AI_MODEL_CHOICES  optional, comma list: models a request may ask for by name (for side-by-side tests)
 //   AI_HOURLY_LIMIT per-visitor calls per hour (default 40)
 //   AI_DAILY_LIMIT  total calls per day across everyone (default 3000)
 const { clientIp, overLimit } = require("./_store");
@@ -52,7 +53,11 @@ module.exports = async (req, res) => {
 
   const fast = process.env.AI_MODEL_FAST;
   const smart = process.env.AI_MODEL_SMART || fast;
-  const model = images.length || body.tier === "default" || body.tier === "complex" ? smart : fast;
+  let model = images.length || body.tier === "default" || body.tier === "complex" ? smart : fast;
+  // A test run may name a model, but only one from the allowed list (cheap, fast models by default).
+  const choices = (process.env.AI_MODEL_CHOICES || "gemini-3.1-flash-lite,gemini-3.5-flash,gemini-3-flash-preview").split(",").map((x) => x.trim()).filter(Boolean);
+  const noFallback = body.noFallback === true;
+  if (typeof body.model === "string" && choices.includes(body.model)) model = body.model;
 
   const gemini = isGemini(url);
   try {
@@ -60,9 +65,11 @@ module.exports = async (req, res) => {
     // The retry goes to a different model when one is set: models have their own limits and capacity.
     const call = (m) => withTimeout((signal) => gemini ? callGemini(url, key, m, images, prompt, signal) : callAnthropic(url, key, m, images, prompt, signal), Number(process.env.AI_TIMEOUT_MS || 20000));
     const failed = (e) => ({ status: 599, ok: false, text: async () => String(e && e.name) });
+    let used = model;
     let upstream = await call(model).catch(failed);
-    if ([429, 503, 529, 599].includes(upstream.status) || upstream.status === 404) {
+    if (!noFallback && ([429, 503, 529, 599].includes(upstream.status) || upstream.status === 404)) {
       const backup = process.env.AI_MODEL_FALLBACK || model;
+      used = backup;
       if (backup === model) await new Promise((r) => setTimeout(r, 1200));
       console.error("ai retry", upstream.status, model, "->", backup);
       upstream = await call(backup).catch(failed);
@@ -78,7 +85,7 @@ module.exports = async (req, res) => {
       ? ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []).filter((p) => !p.thought && typeof p.text === "string").map((p) => p.text).join("")
       : (j.content || []).filter((c) => c.type === "text").map((c) => c.text).join("");
     if (!text) console.error("ai empty", gemini ? JSON.stringify((j.candidates && j.candidates[0] && j.candidates[0].finishReason) || j.promptFeedback || "").slice(0, 200) : j.stop_reason);
-    return res.status(200).json({ text });
+    return res.status(200).json({ text, model: used });
   } catch (e) {
     console.error("ai error", e);
     return res.status(502).json({ error: "upstream" });
