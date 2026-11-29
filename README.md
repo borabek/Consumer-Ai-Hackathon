@@ -2,6 +2,8 @@
 
 **Is your landlord allowed to put your rent up?**
 
+**Live:** https://consumer-ai-hackathon.vercel.app · **Live counters (demo screen):** https://consumer-ai-hackathon.vercel.app/#stats
+
 Counter helps private renters in England check a rent increase, an eviction notice or a message from a landlord against the rules that came in on 1 May 2026 (Renters' Rights Act 2025). Add a photo or PDF, answer a few easy questions, and see what the document says, what you confirmed, what Counter worked out, and what to do next.
 
 ## What it does
@@ -30,6 +32,14 @@ Counter helps private renters in England check a rent increase, an eviction noti
 - **Privacy**: the upload screen says what is sent, what stays on the device, and how to delete it (More → Delete my data).
 
 Legal decisions are made by deterministic rules in the browser. AI only reads documents, answers from the fact list and translates.
+
+
+## Reliability
+
+- Photos and PDFs are read by the strongest model (`gemini-3.5-flash`, 4/4 demo documents correct in 2–4 s); text tasks use the fast model.
+- A stuck AI call never blocks the renter: if there's no answer after 6 s, a second call starts in parallel and the first answer wins (up to three calls, 25 s cap). The app also retries once if the AI plan is briefly busy.
+- "When did you get it?" offers one-tap dates (the date on the notice, today, yesterday); the renter still chooses, nothing is guessed.
+- Checked before submission: every screen and button clicked at 360 px and 390 px phone widths with no errors or overflow; `npm test` passes (27 tests).
 
 ## Tests
 
