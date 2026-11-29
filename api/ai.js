@@ -9,6 +9,8 @@
 //   AI_MODEL_SMART  model id for reading photos
 //   AI_VERSION_HEADER  name of the provider's version header (optional)
 //   AI_API_VERSION     value of that header (optional)
+//   AI_MODEL_FALLBACK  optional: a different model for the retry when the first call hangs or is refused
+//   AI_THINKING_LEVEL  optional, Gemini 3: minimal | low | medium | high (lower = faster)
 //   AI_HOURLY_LIMIT per-visitor calls per hour (default 40)
 //   AI_DAILY_LIMIT  total calls per day across everyone (default 3000)
 const { clientIp, overLimit } = require("./_store");
@@ -55,11 +57,15 @@ module.exports = async (req, res) => {
   const gemini = isGemini(url);
   try {
     // Free AI plans sometimes hang or refuse for a moment: cut a stuck call short and try once more.
-    const call = () => withTimeout((signal) => gemini ? callGemini(url, key, model, images, prompt, signal) : callAnthropic(url, key, model, images, prompt, signal), Number(process.env.AI_TIMEOUT_MS || 20000));
-    let upstream = await call().catch((e) => ({ status: 599, ok: false, text: async () => String(e && e.name) }));
-    if ([429, 503, 529, 599].includes(upstream.status)) {
-      await new Promise((r) => setTimeout(r, 1200));
-      upstream = await call().catch((e) => ({ status: 599, ok: false, text: async () => String(e && e.name) }));
+    // The retry goes to a different model when one is set: models have their own limits and capacity.
+    const call = (m) => withTimeout((signal) => gemini ? callGemini(url, key, m, images, prompt, signal) : callAnthropic(url, key, m, images, prompt, signal), Number(process.env.AI_TIMEOUT_MS || 20000));
+    const failed = (e) => ({ status: 599, ok: false, text: async () => String(e && e.name) });
+    let upstream = await call(model).catch(failed);
+    if ([429, 503, 529, 599].includes(upstream.status) || upstream.status === 404) {
+      const backup = process.env.AI_MODEL_FALLBACK || model;
+      if (backup === model) await new Promise((r) => setTimeout(r, 1200));
+      console.error("ai retry", upstream.status, model, "->", backup);
+      upstream = await call(backup).catch(failed);
     }
     if (upstream.status === 599) { console.error("ai timeout"); return res.status(429).json({ error: "busy" }); }
     if (upstream.status === 429 || upstream.status === 529 || upstream.status === 503) return res.status(429).json({ error: "busy" });
@@ -100,15 +106,27 @@ function callAnthropic(url, key, model, images, prompt, signal) {
 }
 
 // Gemini generateContent: photos and PDFs go inline; the key goes in a header, never in the URL.
-function callGemini(url, key, model, images, prompt, signal) {
+async function callGemini(url, key, model, images, prompt, signal) {
   const base = url.replace(/\/+$/, "").replace(/\/models\/.*$/, "");
   const parts = [...images.map((im) => ({ inline_data: { mime_type: im.type, data: im.data } })), { text: prompt }];
-  return fetch(`${base}/models/${encodeURIComponent(model)}:generateContent`, {
+  const send = (cfg) => fetch(`${base}/models/${encodeURIComponent(model)}:generateContent`, {
     method: "POST",
     signal,
     headers: { "content-type": "application/json", "x-goog-api-key": key },
-    body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { maxOutputTokens: 4096, temperature: 0.2 } }),
+    body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: cfg }),
   });
+  const cfg = geminiConfig();
+  const r = await send(cfg);
+  // A model that doesn't take the thinking setting answers 400: send it again without.
+  if (r.status === 400 && cfg.thinkingConfig) { delete cfg.thinkingConfig; return send(cfg); }
+  return r;
+}
+
+function geminiConfig() {
+  const c = { maxOutputTokens: 4096, temperature: 0.2 };
+  const level = process.env.AI_THINKING_LEVEL;
+  if (level && /^(minimal|low|medium|high)$/.test(level)) c.thinkingConfig = { thinkingLevel: level };
+  return c;
 }
 
 function providerHeaders(key) {

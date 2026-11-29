@@ -54,6 +54,9 @@ It's a static page plus three serverless functions, made for Vercel.
 | `AI_MODEL_FAST` | Model for text tasks (e.g. `gemini-3.1-flash-lite`) |
 | `AI_MODEL_SMART` | Model for reading photos and PDFs (e.g. `gemini-3.5-flash`) |
 | `AI_VERSION_HEADER` / `AI_API_VERSION` | Anthropic only: `anthropic-version` / `2023-06-01` |
+| `AI_MODEL_FALLBACK` | Optional. A different model for the one retry when a call hangs or is refused (models have separate limits) |
+| `AI_THINKING_LEVEL` | Optional, Gemini 3 models: `minimal`, `low`, `medium` or `high`. Lower is faster; reading a form needs little |
+| `AI_TIMEOUT_MS` | Optional. How long one AI call may take before it's retried (default 20000) |
 | `AI_FREE_TIER` | Optional. `1` if the AI plan may use content to improve its products (e.g. a free Gemini key): the upload screens then say so |
 | `AI_HOURLY_LIMIT` | Optional. Calls per visitor per hour (default 40) |
 | `AI_DAILY_LIMIT` | Optional. Total calls per day (default 3000) |
