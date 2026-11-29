@@ -11,6 +11,9 @@
 const { clientIp, overLimit } = require("./_store");
 
 const IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
+const DOC_TYPES = new Set(["application/pdf"]);
+// Vercel functions accept request bodies up to about 4.5 MB, so one file is capped below that.
+const MAX_B64 = 3_000_000;
 
 module.exports = async (req, res) => {
   res.setHeader("cache-control", "no-store");
@@ -24,9 +27,10 @@ module.exports = async (req, res) => {
   const prompt = typeof body.prompt === "string" ? body.prompt.slice(0, 12000) : "";
   if (!prompt) return res.status(400).json({ error: "prompt" });
 
+  // "images" holds photos and PDFs. Nothing is stored: files are passed to the provider and dropped.
   const images = Array.isArray(body.images) ? body.images.slice(0, 2) : [];
   for (const im of images) {
-    if (!im || !IMAGE_TYPES.has(im.type) || typeof im.data !== "string" || im.data.length > 3_000_000) {
+    if (!im || !(IMAGE_TYPES.has(im.type) || DOC_TYPES.has(im.type)) || typeof im.data !== "string" || im.data.length > MAX_B64) {
       return res.status(400).json({ error: "image" });
     }
   }
@@ -46,7 +50,9 @@ module.exports = async (req, res) => {
   const model = images.length || body.tier === "default" || body.tier === "complex" ? smart : fast;
 
   const content = [
-    ...images.map((im) => ({ type: "image", source: { type: "base64", media_type: im.type, data: im.data } })),
+    ...images.map((im) => DOC_TYPES.has(im.type)
+      ? { type: "document", source: { type: "base64", media_type: im.type, data: im.data } }
+      : { type: "image", source: { type: "base64", media_type: im.type, data: im.data } }),
     { type: "text", text: prompt },
   ];
 
